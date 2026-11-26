@@ -1,0 +1,100 @@
+{
+  "task": "Forecast tomorrow's AQI (daily, per city) from information known at the end of today",
+  "features": [
+    "aqi_today",
+    "aqi_lag1",
+    "aqi_lag2",
+    "aqi_lag3",
+    "aqi_lag7",
+    "aqi_mean7",
+    "aqi_max3",
+    "aqi_change_1d",
+    "aqi_vs_mean7",
+    "PM2.5",
+    "PM10",
+    "NO",
+    "NO2",
+    "NOx",
+    "NH3",
+    "CO",
+    "SO2",
+    "O3",
+    "Benzene",
+    "Toluene",
+    "pm25_lag1",
+    "pm25_mean7",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "params": {
+    "target": "delta",
+    "max_depth": 3,
+    "n_estimators": 200
+  },
+  "prediction_interval": {
+    "low": 0.7620541561509298,
+    "high": 1.1891762532629462,
+    "level": 0.8,
+    "estimated_on": "validation year (2018), not the test years"
+  },
+  "cities": [
+    "Amaravati",
+    "Amritsar",
+    "Bengaluru",
+    "Brajrajnagar",
+    "Chennai",
+    "Delhi",
+    "Gurugram",
+    "Hyderabad",
+    "Jaipur",
+    "Jorapokhar",
+    "Kolkata",
+    "Lucknow",
+    "Mumbai",
+    "Patna",
+    "Talcher",
+    "Thiruvananthapuram",
+    "Visakhapatnam"
+  ],
+  "trained_on": "target dates before 2019-01-01",
+  "test": {
+    "xgboost": {
+      "label": "XGBoost, all features",
+      "mae": 18.52410488888257,
+      "r2": 0.8854707153714849,
+      "skill_vs_persistence": 0.13842284404071303
+    },
+    "xgboost_aqi_only": {
+      "label": "XGBoost, AQI history only",
+      "mae": 21.169989366473608,
+      "r2": 0.8489293794263991,
+      "skill_vs_persistence": 0.015359752092456103
+    },
+    "linear_ar": {
+      "label": "Linear autoregression on AQI history",
+      "mae": 21.4756586257845,
+      "r2": 0.8470564804692766,
+      "skill_vs_persistence": 0.0011427276974302902
+    },
+    "weekly_mean": {
+      "label": "7-day average AQI",
+      "mae": 28.526935912021237,
+      "r2": 0.7291796545639192,
+      "skill_vs_persistence": -0.32682018692643755
+    },
+    "persistence": {
+      "label": "Persistence: tomorrow = today",
+      "mae": 21.500227531285553,
+      "r2": 0.8298482501615223,
+      "skill_vs_persistence": 0.0
+    }
+  },
+  "intended_use": "Illustrative next-day AQI forecast for the listed cities. Not for health or regulatory decisions.",
+  "limits": [
+    "trained on 2015-2020; AQI levels have fallen since (see external check)",
+    "no weather inputs",
+    "only the cities listed were modelled"
+  ]
+}

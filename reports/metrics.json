@@ -1,0 +1,687 @@
+{
+  "generated": "2026-11-26",
+  "environment": {
+    "python": "3.12.3",
+    "xgboost": "3.0.2",
+    "scikit_learn": "1.7.2",
+    "pandas": "2.2.2",
+    "shap": "0.51.0"
+  },
+  "data": {
+    "rows_raw": 29531,
+    "cities_raw": 26,
+    "dropped_faulty_cities": {
+      "Ahmedabad": 0.309
+    },
+    "aqi_values_clipped_to_500": 131,
+    "cities_modelled": [
+      "Amaravati",
+      "Amritsar",
+      "Bengaluru",
+      "Brajrajnagar",
+      "Chennai",
+      "Delhi",
+      "Gurugram",
+      "Hyderabad",
+      "Jaipur",
+      "Jorapokhar",
+      "Kolkata",
+      "Lucknow",
+      "Mumbai",
+      "Patna",
+      "Talcher",
+      "Thiruvananthapuram",
+      "Visakhapatnam"
+    ],
+    "cities_excluded_too_little_history": {
+      "Aizawl": {
+        "train_days": 0,
+        "test_days": 111
+      },
+      "Bhopal": {
+        "train_days": 0,
+        "test_days": 278
+      },
+      "Chandigarh": {
+        "train_days": 0,
+        "test_days": 299
+      },
+      "Coimbatore": {
+        "train_days": 0,
+        "test_days": 344
+      },
+      "Ernakulam": {
+        "train_days": 0,
+        "test_days": 153
+      },
+      "Guwahati": {
+        "train_days": 0,
+        "test_days": 495
+      },
+      "Kochi": {
+        "train_days": 0,
+        "test_days": 158
+      },
+      "Shillong": {
+        "train_days": 0,
+        "test_days": 205
+      }
+    }
+  },
+  "task": "Forecast tomorrow's AQI (daily, per city) from information known at the end of today",
+  "split": {
+    "train_target_dates": "before 2019-01-01",
+    "validation_year": "2018",
+    "test_from": "2019-01-01",
+    "test_to": "2020-06-30",
+    "train_rows": 12245,
+    "test_rows": 8790,
+    "cities": [
+      "Amaravati",
+      "Amritsar",
+      "Bengaluru",
+      "Brajrajnagar",
+      "Chennai",
+      "Delhi",
+      "Gurugram",
+      "Hyderabad",
+      "Jaipur",
+      "Jorapokhar",
+      "Kolkata",
+      "Lucknow",
+      "Mumbai",
+      "Patna",
+      "Talcher",
+      "Thiruvananthapuram",
+      "Visakhapatnam"
+    ]
+  },
+  "selection": {
+    "params": {
+      "target": "delta",
+      "max_depth": 3,
+      "n_estimators": 200
+    },
+    "params_aqi_only_model": {
+      "target": "delta",
+      "max_depth": 3,
+      "n_estimators": 200
+    },
+    "grid": [
+      {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200,
+        "validation_mae": 20.83180682839007
+      },
+      {
+        "target": "delta",
+        "max_depth": 5,
+        "n_estimators": 200,
+        "validation_mae": 21.035916147872182
+      },
+      {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 500,
+        "validation_mae": 21.0819156565031
+      },
+      {
+        "target": "delta",
+        "max_depth": 7,
+        "n_estimators": 200,
+        "validation_mae": 21.291470925798546
+      },
+      {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200,
+        "validation_mae": 21.494603752349473
+      },
+      {
+        "target": "level",
+        "max_depth": 5,
+        "n_estimators": 200,
+        "validation_mae": 21.63656605178525
+      },
+      {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 500,
+        "validation_mae": 21.838263914451836
+      },
+      {
+        "target": "delta",
+        "max_depth": 5,
+        "n_estimators": 500,
+        "validation_mae": 22.120243631761017
+      },
+      {
+        "target": "level",
+        "max_depth": 7,
+        "n_estimators": 200,
+        "validation_mae": 22.267973830981283
+      },
+      {
+        "target": "delta",
+        "max_depth": 7,
+        "n_estimators": 500,
+        "validation_mae": 22.513458078334313
+      },
+      {
+        "target": "level",
+        "max_depth": 5,
+        "n_estimators": 500,
+        "validation_mae": 22.51555981991454
+      },
+      {
+        "target": "level",
+        "max_depth": 7,
+        "n_estimators": 500,
+        "validation_mae": 23.331487936262757
+      }
+    ]
+  },
+  "test": {
+    "xgboost": {
+      "label": "XGBoost, all features",
+      "n": 8790,
+      "r2": 0.8854707153714849,
+      "mae": 18.52410488888257,
+      "rmse": 28.474547955562237,
+      "category_exact": 0.7566552901023891,
+      "category_within_one": 0.9973833902161547,
+      "alert_days": 588,
+      "alert_recall": 0.7465986394557823,
+      "alert_precision": 0.8377862595419847,
+      "skill_vs_persistence": 0.13842284404071303
+    },
+    "xgboost_aqi_only": {
+      "label": "XGBoost, AQI history only",
+      "n": 8790,
+      "r2": 0.8489293794263991,
+      "mae": 21.169989366473608,
+      "rmse": 32.70307352753064,
+      "category_exact": 0.7321956769055745,
+      "category_within_one": 0.9946530147895336,
+      "alert_days": 588,
+      "alert_recall": 0.7108843537414966,
+      "alert_precision": 0.8007662835249042,
+      "skill_vs_persistence": 0.015359752092456103
+    },
+    "linear_ar": {
+      "label": "Linear autoregression on AQI history",
+      "n": 8790,
+      "r2": 0.8470564804692766,
+      "mae": 21.4756586257845,
+      "rmse": 32.90516737062759,
+      "category_exact": 0.7265073947667804,
+      "category_within_one": 0.9947667804323095,
+      "alert_days": 588,
+      "alert_recall": 0.6751700680272109,
+      "alert_precision": 0.8151950718685832,
+      "skill_vs_persistence": 0.0011427276974302902
+    },
+    "weekly_mean": {
+      "label": "7-day average AQI",
+      "n": 8790,
+      "r2": 0.7291796545639192,
+      "mae": 28.526935912021237,
+      "rmse": 43.78639676444569,
+      "category_exact": 0.6582480091012515,
+      "category_within_one": 0.9824800910125142,
+      "alert_days": 588,
+      "alert_recall": 0.5697278911564626,
+      "alert_precision": 0.6950207468879668,
+      "skill_vs_persistence": -0.32682018692643755
+    },
+    "persistence": {
+      "label": "Persistence: tomorrow = today",
+      "n": 8790,
+      "r2": 0.8298482501615223,
+      "mae": 21.500227531285553,
+      "rmse": 34.706975886687246,
+      "category_exact": 0.7328782707622298,
+      "category_within_one": 0.9930602957906712,
+      "alert_days": 588,
+      "alert_recall": 0.7653061224489796,
+      "alert_precision": 0.7601351351351351,
+      "skill_vs_persistence": 0.0
+    }
+  },
+  "skill_ci95": {
+    "xgboost": {
+      "skill": [
+        0.1181146242242181,
+        0.15559206741974496
+      ],
+      "mae_improvement": [
+        2.413242827475781,
+        3.5940588942946783
+      ],
+      "resamples": 1000,
+      "blocks": 79
+    },
+    "xgboost_aqi_only": {
+      "skill": [
+        -0.0012210070361577173,
+        0.03080569485425007
+      ],
+      "mae_improvement": [
+        -0.027050237528272437,
+        0.6801541856572446
+      ],
+      "resamples": 1000,
+      "blocks": 79
+    },
+    "linear_ar": {
+      "skill": [
+        -0.01765056306600412,
+        0.01759649213080618
+      ],
+      "mae_improvement": [
+        -0.3643795541500311,
+        0.3967417105174371
+      ],
+      "resamples": 1000,
+      "blocks": 79
+    }
+  },
+  "prediction_interval": {
+    "low": 0.7620541561509298,
+    "high": 1.1891762532629462,
+    "level": 0.8,
+    "estimated_on": "validation year (2018), not the test years",
+    "coverage_on_test": 0.7964732650739477
+  },
+  "breakdown": {
+    "2019": {
+      "xgboost": {
+        "n": 5855,
+        "r2": 0.8899043805900252,
+        "mae": 19.68697095003892,
+        "rmse": 30.053000152663436,
+        "category_exact": 0.7458582408198121,
+        "category_within_one": 0.9965841161400513,
+        "alert_days": 502,
+        "alert_recall": 0.7629482071713147,
+        "alert_precision": 0.8492239467849224
+      },
+      "persistence": {
+        "n": 5855,
+        "r2": 0.8351870387557632,
+        "mae": 23.023057216054653,
+        "rmse": 36.77041193475277,
+        "category_exact": 0.7164816396242528,
+        "category_within_one": 0.9916310845431255,
+        "alert_days": 502,
+        "alert_recall": 0.7788844621513944,
+        "alert_precision": 0.7773359840954275
+      }
+    },
+    "2020 (Jan-Jun, includes the COVID lockdown)": {
+      "xgboost": {
+        "n": 2935,
+        "r2": 0.8566610789352888,
+        "mae": 16.204315863986338,
+        "rmse": 25.030104912893936,
+        "category_exact": 0.7781942078364565,
+        "category_within_one": 0.9989778534923339,
+        "alert_days": 86,
+        "alert_recall": 0.6511627906976745,
+        "alert_precision": 0.7671232876712328
+      },
+      "persistence": {
+        "n": 2935,
+        "r2": 0.7917202023067663,
+        "mae": 18.46235093696763,
+        "rmse": 30.17200548225332,
+        "category_exact": 0.765587734241908,
+        "category_within_one": 0.9959114139693356,
+        "alert_days": 86,
+        "alert_recall": 0.686046511627907,
+        "alert_precision": 0.6629213483146067
+      }
+    },
+    "today AQI above 200": {
+      "xgboost": {
+        "n": 1447,
+        "r2": 0.69327988342752,
+        "mae": 36.67211159406218,
+        "rmse": 47.7627774369569,
+        "category_exact": 0.6371803731859018,
+        "category_within_one": 0.9923980649619903,
+        "alert_days": 574,
+        "alert_recall": 0.764808362369338,
+        "alert_precision": 0.8377862595419847
+      },
+      "persistence": {
+        "n": 1447,
+        "r2": 0.5220073618601764,
+        "mae": 44.88182446440912,
+        "rmse": 59.625089917045464,
+        "category_exact": 0.5694540428472702,
+        "category_within_one": 0.9758120248790602,
+        "alert_days": 574,
+        "alert_recall": 0.7839721254355401,
+        "alert_precision": 0.7601351351351351
+      }
+    },
+    "today AQI 200 or below": {
+      "xgboost": {
+        "n": 7343,
+        "r2": 0.7506262221082663,
+        "mae": 14.94788730718641,
+        "rmse": 22.826055614132283,
+        "category_exact": 0.78019882881656,
+        "category_within_one": 0.998365790548822,
+        "alert_days": 14,
+        "alert_recall": 0.0,
+        "alert_precision": null
+      },
+      "persistence": {
+        "n": 7343,
+        "r2": 0.645165456146686,
+        "mae": 16.89268691270598,
+        "rmse": 27.228168217699704,
+        "category_exact": 0.7650823913931636,
+        "category_within_one": 0.996459212855781,
+        "alert_days": 14,
+        "alert_recall": 0.0,
+        "alert_precision": null
+      }
+    },
+    "per_city": [
+      {
+        "city": "Amaravati",
+        "days": 485,
+        "mae_xgboost": 14.041655778808078,
+        "mae_persistence": 15.063917525773196
+      },
+      {
+        "city": "Amritsar",
+        "days": 529,
+        "mae_xgboost": 21.35228117334961,
+        "mae_persistence": 24.890359168241964
+      },
+      {
+        "city": "Bengaluru",
+        "days": 547,
+        "mae_xgboost": 8.066574067408576,
+        "mae_persistence": 8.937842778793419
+      },
+      {
+        "city": "Brajrajnagar",
+        "days": 408,
+        "mae_xgboost": 20.547639746401533,
+        "mae_persistence": 26.17401960784314
+      },
+      {
+        "city": "Chennai",
+        "days": 547,
+        "mae_xgboost": 16.09521073334505,
+        "mae_persistence": 17.787934186471663
+      },
+      {
+        "city": "Delhi",
+        "days": 547,
+        "mae_xgboost": 28.966776550061304,
+        "mae_persistence": 34.03656307129799
+      },
+      {
+        "city": "Gurugram",
+        "days": 545,
+        "mae_xgboost": 28.153066394590866,
+        "mae_persistence": 34.08256880733945
+      },
+      {
+        "city": "Hyderabad",
+        "days": 547,
+        "mae_xgboost": 9.293692012755047,
+        "mae_persistence": 9.787934186471663
+      },
+      {
+        "city": "Jaipur",
+        "days": 547,
+        "mae_xgboost": 15.451626270457803,
+        "mae_persistence": 18.542961608775137
+      },
+      {
+        "city": "Jorapokhar",
+        "days": 452,
+        "mae_xgboost": 23.64485458691761,
+        "mae_persistence": 27.8429203539823
+      },
+      {
+        "city": "Kolkata",
+        "days": 547,
+        "mae_xgboost": 19.301061084953698,
+        "mae_persistence": 21.420475319926872
+      },
+      {
+        "city": "Lucknow",
+        "days": 547,
+        "mae_xgboost": 26.921473981802382,
+        "mae_persistence": 33.296160877513714
+      },
+      {
+        "city": "Mumbai",
+        "days": 547,
+        "mae_xgboost": 12.322214715499465,
+        "mae_persistence": 13.345521023765997
+      },
+      {
+        "city": "Patna",
+        "days": 537,
+        "mae_xgboost": 23.360278324312503,
+        "mae_persistence": 27.605214152700185
+      },
+      {
+        "city": "Talcher",
+        "days": 430,
+        "mae_xgboost": 23.186398192308843,
+        "mae_persistence": 25.972093023255812
+      },
+      {
+        "city": "Thiruvananthapuram",
+        "days": 529,
+        "mae_xgboost": 8.486768524706477,
+        "mae_persistence": 9.332703213610586
+      },
+      {
+        "city": "Visakhapatnam",
+        "days": 499,
+        "mae_xgboost": 17.39855347065729,
+        "mae_persistence": 19.603206412825653
+      }
+    ]
+  },
+  "top_shap_features": [
+    {
+      "feature": "PM2.5",
+      "mean_abs_shap": 18.035600662231445
+    },
+    {
+      "feature": "aqi_today",
+      "mean_abs_shap": 11.235640525817871
+    },
+    {
+      "feature": "pm25_lag1",
+      "mean_abs_shap": 7.959256649017334
+    },
+    {
+      "feature": "aqi_vs_mean7",
+      "mean_abs_shap": 6.53083610534668
+    },
+    {
+      "feature": "PM10",
+      "mean_abs_shap": 3.1566197872161865
+    },
+    {
+      "feature": "aqi_max3",
+      "mean_abs_shap": 1.1836659908294678
+    },
+    {
+      "feature": "NOx",
+      "mean_abs_shap": 0.8028064966201782
+    },
+    {
+      "feature": "aqi_change_1d",
+      "mean_abs_shap": 0.7703643441200256
+    },
+    {
+      "feature": "aqi_lag1",
+      "mean_abs_shap": 0.709284245967865
+    },
+    {
+      "feature": "NO",
+      "mean_abs_shap": 0.6644454002380371
+    }
+  ],
+  "features": [
+    "aqi_today",
+    "aqi_lag1",
+    "aqi_lag2",
+    "aqi_lag3",
+    "aqi_lag7",
+    "aqi_mean7",
+    "aqi_max3",
+    "aqi_change_1d",
+    "aqi_vs_mean7",
+    "PM2.5",
+    "PM10",
+    "NO",
+    "NO2",
+    "NOx",
+    "NH3",
+    "CO",
+    "SO2",
+    "O3",
+    "Benzene",
+    "Toluene",
+    "pm25_lag1",
+    "pm25_mean7",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "reconstruction_of_todays_aqi": {
+    "rows_test": 8906,
+    "cpcb_formula_applied_to_the_same_days_pollutants": {
+      "n": 8906,
+      "r2": 0.8980044519327334,
+      "mae": 18.803925233518235,
+      "rmse": 26.931111837037676,
+      "category_exact": 0.7265888165281833,
+      "category_within_one": 0.996070065124635,
+      "alert_days": 596,
+      "alert_recall": 0.9211409395973155,
+      "alert_precision": 0.7582872928176796
+    },
+    "xgboost_from_the_same_days_pollutants": {
+      "n": 8906,
+      "r2": 0.926408623654139,
+      "mae": 16.044916025097923,
+      "rmse": 22.87584462600058,
+      "category_exact": 0.7784639568830002,
+      "category_within_one": 0.9987648776105996,
+      "alert_days": 596,
+      "alert_recall": 0.785234899328859,
+      "alert_precision": 0.896551724137931
+    },
+    "note": "Reconstructing today's AQI from today's readings. Not a forecast."
+  },
+  "external_2022_2024": {
+    "what": "AQI-history-only model trained on 2015-2020, scored on official CPCB daily AQI for 5 cities, 2022-2024",
+    "cities": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi",
+      "Kolkata",
+      "Mumbai"
+    ],
+    "days": 5429,
+    "scores": {
+      "model": {
+        "n": 5429,
+        "r2": 0.8890788792231841,
+        "mae": 17.38268781018142,
+        "rmse": 26.424387392089287,
+        "category_exact": 0.7568613004236507,
+        "category_within_one": 0.9968686682630319,
+        "alert_days": 243,
+        "alert_recall": 0.8106995884773662,
+        "alert_precision": 0.8678414096916299,
+        "skill_vs_persistence": 0.017238954851030663
+      },
+      "persistence": {
+        "n": 5429,
+        "r2": 0.878742357687114,
+        "mae": 17.687603610241297,
+        "rmse": 27.628185479640223,
+        "category_exact": 0.7601768281451464,
+        "category_within_one": 0.9965002762939767,
+        "alert_days": 243,
+        "alert_recall": 0.8189300411522634,
+        "alert_precision": 0.8189300411522634
+      }
+    },
+    "skill_ci95": {
+      "skill": [
+        0.003887392437705542,
+        0.029154477221100577
+      ],
+      "mae_improvement": [
+        0.06886983873667958,
+        0.5220891793818319
+      ],
+      "resamples": 1000,
+      "blocks": 156
+    },
+    "per_year": {
+      "2022": {
+        "model_mae": 18.627408711876257,
+        "persistence_mae": 18.892817059483725,
+        "days": 1782
+      },
+      "2023": {
+        "model_mae": 17.564708714308495,
+        "persistence_mae": 18.00548847420417,
+        "days": 1822
+      },
+      "2024": {
+        "model_mae": 15.985572887365132,
+        "persistence_mae": 16.193424657534248,
+        "days": 1825
+      }
+    },
+    "level_shift": [
+      {
+        "city": "Delhi",
+        "train_mean_aqi_2015_2020": 258.54390366281984,
+        "mean_aqi_2022_2024": 206.39797794117646
+      },
+      {
+        "city": "Mumbai",
+        "train_mean_aqi_2015_2020": 105.34460338101431,
+        "mean_aqi_2022_2024": 110.1279926335175
+      },
+      {
+        "city": "Chennai",
+        "train_mean_aqi_2015_2020": 114.25160256410257,
+        "mean_aqi_2022_2024": 73.92797783933518
+      },
+      {
+        "city": "Kolkata",
+        "train_mean_aqi_2015_2020": 140.78856382978722,
+        "mean_aqi_2022_2024": 105.55524861878453
+      },
+      {
+        "city": "Bengaluru",
+        "train_mean_aqi_2015_2020": 94.3361388742767,
+        "mean_aqi_2022_2024": 74.93554327808471
+      }
+    ]
+  }
+}
