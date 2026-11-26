@@ -111,11 +111,12 @@ def readme_block(m: dict) -> str:
         f"**How far ahead.** One model per horizon, each tuned on 2018 only and scored on the test years. 'Same as today' is the baseline; "
         f"a negative change means the model's average error is lower.",
         "",
-        "| Days ahead | XGBoost MAE | 'Same as today' MAE | Error vs 'same as today' (95% range) | AQI history only | 80% range held | Test days |",
-        "|---|---|---|---|---|---|---|",
+        "| Days ahead | XGBoost MAE | 'Same as today' MAE | Error vs 'same as today' (95% range) | AQI history only | MAE if the week's history is left blank | 80% range held | Test days |",
+        "|---|---|---|---|---|---|---|---|",
         *[f"| {h} | {_f(v['test']['xgboost']['mae'])} | {_f(v['test']['persistence']['mae'])} | "
           f"{-100 * v['test']['xgboost']['skill_vs_persistence']:+.1f}% ({_range([-v['skill_ci95']['xgboost']['skill'][1], -v['skill_ci95']['xgboost']['skill'][0]])}) | "
-          f"{-100 * v['test']['xgboost_aqi_only']['skill_vs_persistence']:+.1f}% | {_pct(v['prediction_interval']['coverage_on_test'])} | {v['test_rows']:,} |"
+          f"{-100 * v['test']['xgboost_aqi_only']['skill_vs_persistence']:+.1f}% | {_f(v['blank_history_check']['model_mae_history_left_blank'])} | "
+          f"{_pct(v['prediction_interval']['coverage_on_test'])} | {v['test_rows']:,} |"
           for h, v in m["by_horizon"].items()],
         "",
         "| Where | XGBoost MAE | 'Tomorrow = today' MAE | Days |",

@@ -88,9 +88,15 @@ def parse(payload, cities: list[str]) -> Parsed:
             raise ValidationError("Give today's AQI, or at least three pollutant readings including PM2.5 or PM10")
         parsed.history[0] = min(computed, 500.0)
         parsed.notes.append(f"Today's AQI was not given, so it was calculated from the pollutant readings ({computed:.0f}).")
-    missing = sum(np.isnan(v) for v in parsed.history[1:])
+    missing = int(sum(np.isnan(v) for v in parsed.history[1:]))
     if missing:
-        parsed.notes.append(f"{missing} of the 7 previous days' AQI values are missing, so this forecast is less certain.")
+        parsed.history = list(F.fill_gaps(parsed.history))
+        how = "set to today's value" if missing == 7 else "filled in between the days you gave"
+        parsed.notes.append(f"{missing} of the 7 previous days' AQI values are missing ({how}), so this forecast is less certain.")
+    if not np.isnan(parsed.pm25_history[0]):
+        parsed.pm25_history = list(F.fill_gaps(parsed.pm25_history))
+    if all(np.isnan(v) for v in parsed.pollutants.values()):
+        parsed.notes.append("No pollutant readings were given, so this forecast uses the AQI history only. Adding PM2.5 improves it noticeably.")
     return parsed
 
 

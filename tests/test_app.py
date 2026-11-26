@@ -134,6 +134,35 @@ class TestPredict:
         assert codes == [200, 200, 200, 429, 429]
 
 
+class TestBlankHistory:
+    """Regression test for a real bug: with the history boxes blank, the day-2 forecast used to collapse (397 -> 280 -> 354)."""
+
+    def test_a_blank_history_gives_a_steady_outlook_not_a_collapse(self, client):
+        body = {"city": "Delhi", "date": "2026-11-27", "aqi_history": [385],
+                "pollutants": {"PM2.5": 230, "PM10": 322, "NO2": 64, "CO": 3.5, "SO2": 21, "O3": 6}}
+        days = [d["aqi"] for d in post(client, body).get_json()["outlook"]]
+        assert min(days) > 0.75 * 385 and max(days) < 1.25 * 385, days
+        assert max(abs(a - b) for a, b in zip(days, days[1:])) < 0.2 * 385, days     # no day-to-day jump of more than 20%
+
+    def test_it_agrees_with_a_history_that_says_nothing_changed(self, client):
+        base = {"city": "Delhi", "date": "2026-11-27", "pollutants": {"PM2.5": 230, "PM10": 322}}
+        blank = post(client, {**base, "aqi_history": [385]}).get_json()
+        flat = post(client, {**base, "aqi_history": [385] * 8}).get_json()
+        assert [d["aqi"] for d in blank["outlook"]] == [d["aqi"] for d in flat["outlook"]]
+        assert any("set to today's value" in n for n in blank["notes"])
+
+    def test_it_says_when_no_pollutant_readings_were_given(self, client):
+        notes = post(client, {"city": "Delhi", "date": "2026-11-27", "aqi_history": [385] * 8}).get_json()["notes"]
+        assert any("No pollutant readings" in n for n in notes)
+        assert not any("No pollutant readings" in n for n in post(client, GOOD).get_json()["notes"])
+
+    def test_gaps_in_the_middle_are_filled_between_known_days(self):
+        from src.aqi import features as F
+        assert F.fill_gaps([100, float("nan"), float("nan"), 400, 400]).tolist() == [100, 200, 300, 400, 400]
+        assert F.fill_gaps([385] + [float("nan")] * 7).tolist() == [385.0] * 8
+        assert F.fill_gaps([float("nan")] * 3).tolist() != F.fill_gaps([1, 2, 3]).tolist()
+
+
 class TestExplain:
     def test_groups_time_of_year_features_into_one_effect(self):
         grouped = explain.group({"month_sin": 2.0, "month_cos": 3.0, "doy_sin": 1.0, "aqi_today": 30.0})

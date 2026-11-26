@@ -85,6 +85,33 @@ def build(panel: pd.DataFrame) -> pd.DataFrame:
     return frame.replace([np.inf, -np.inf], np.nan)
 
 
+def fill_gaps(values) -> np.ndarray:
+    """
+    Fills missing days in a short history, newest first, by straight lines between the known days (flat at the ends, so a
+    history with only today known becomes 'same as today all week'). All-missing stays missing.
+    Why not leave them missing: the models cope badly with a blank history (see metrics 'blank_history_check').
+    """
+    v = np.asarray(values, dtype=float)
+    known = ~np.isnan(v)
+    if not known.any():
+        return v
+    return np.interp(np.arange(len(v)), np.flatnonzero(known), v[known])
+
+
+def assume_no_history(frame: pd.DataFrame) -> pd.DataFrame:
+    """The same rows as if the user left every previous day blank: the app then fills them with today's value."""
+    d = frame.copy()
+    for k in LAG_DAYS:
+        d[f"aqi_lag{k}"] = d["aqi_today"]
+    d["aqi_mean7"] = d["aqi_today"]
+    d["aqi_max3"] = d["aqi_today"]
+    d["aqi_change_1d"] = 0.0
+    d["aqi_vs_mean7"] = 0.0
+    d["pm25_lag1"] = d["PM2.5"]
+    d["pm25_mean7"] = d["PM2.5"]
+    return d
+
+
 def usable(frame: pd.DataFrame, horizon: int = 1) -> pd.DataFrame:
     """Rows where today's AQI and the AQI `horizon` days ahead are both known; adds 'aqi_next' (the label) and 'target_date'."""
     rows = frame.dropna(subset=["aqi_today", f"aqi_h{horizon}"]).copy()

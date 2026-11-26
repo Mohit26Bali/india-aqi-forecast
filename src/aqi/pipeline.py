@@ -107,7 +107,10 @@ def _horizon(frame: pd.DataFrame, h: int, bootstrap_resamples: int) -> dict:
     blocks = ((test["Date"] - test["Date"].min()).dt.days // 7).to_numpy()
     ci = {k: M.block_bootstrap_skill(y, test[f"pred_{k}"].to_numpy(), test["pred_persistence"].to_numpy(), blocks, n=bootstrap_resamples)
           for k in ("xgboost", "xgboost_aqi_only", "linear_ar")}
-    return {"h": h, "train": train, "test": test, "y": y, "model": model, "params": params, "params_aqi_only": params_aqi_only,
+    blank = M.predict(model, F.assume_no_history(test), features, params["target"])      # what the app does with a blank history
+    blank_check = {"model_mae_full_history": scores["xgboost"]["mae"], "model_mae_history_left_blank": float(np.mean(np.abs(y - blank))),
+                   "persistence_mae": scores["persistence"]["mae"]}
+    return {"h": h, "train": train, "test": test, "y": y, "model": model, "blank_check": blank_check, "params": params, "params_aqi_only": params_aqi_only,
             "grid": chosen["grid"], "interval": interval, "scores": scores, "ci": ci, "features": features,
             "coverage": _covered(y, test["pred_xgboost"].to_numpy(), interval)}
 
@@ -142,7 +145,7 @@ def run(frame: pd.DataFrame, bootstrap_resamples: int = 1000, with_nowcast: bool
 
     by_horizon = {str(h): {
         "params": r["params"], "params_aqi_only_model": r["params_aqi_only"], "test_rows": int(len(r["test"])),
-        "test": r["scores"], "skill_ci95": r["ci"],
+        "test": r["scores"], "skill_ci95": r["ci"], "blank_history_check": r["blank_check"],
         "prediction_interval": {**r["interval"], "coverage_on_test": r["coverage"]},
     } for h, r in per.items()}
 

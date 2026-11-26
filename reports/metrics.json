@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-26",
+  "generated": "2026-11-27",
   "environment": {
     "python": "3.12.3",
     "xgboost": "3.0.2",
@@ -693,6 +693,11 @@
           "blocks": 79
         }
       },
+      "blank_history_check": {
+        "model_mae_full_history": 18.52410488888257,
+        "model_mae_history_left_blank": 20.02678863930731,
+        "persistence_mae": 21.500227531285553
+      },
       "prediction_interval": {
         "low": 0.7620541561509298,
         "high": 1.1891762532629462,
@@ -817,6 +822,11 @@
           "resamples": 1000,
           "blocks": 78
         }
+      },
+      "blank_history_check": {
+        "model_mae_full_history": 28.000412619374647,
+        "model_mae_history_left_blank": 29.681839940638856,
+        "persistence_mae": 30.655673880682468
       },
       "prediction_interval": {
         "low": 0.6636588214884359,
@@ -943,6 +953,11 @@
           "blocks": 78
         }
       },
+      "blank_history_check": {
+        "model_mae_full_history": 31.457930300044225,
+        "model_mae_history_left_blank": 34.52968384175781,
+        "persistence_mae": 35.23727837900069
+      },
       "prediction_interval": {
         "low": 0.6473442218848046,
         "high": 1.3233967502836428,
@@ -1067,6 +1082,11 @@
           "resamples": 1000,
           "blocks": 78
         }
+      },
+      "blank_history_check": {
+        "model_mae_full_history": 33.002634733465555,
+        "model_mae_history_left_blank": 36.949201226644576,
+        "persistence_mae": 37.76130449867006
       },
       "prediction_interval": {
         "low": 0.6367943019269633,
@@ -1193,6 +1213,11 @@
           "blocks": 78
         }
       },
+      "blank_history_check": {
+        "model_mae_full_history": 33.63379111148614,
+        "model_mae_history_left_blank": 37.174807397934075,
+        "persistence_mae": 38.620621665506846
+      },
       "prediction_interval": {
         "low": 0.6199116314624115,
         "high": 1.3461558615887534,
@@ -1318,6 +1343,11 @@
           "blocks": 78
         }
       },
+      "blank_history_check": {
+        "model_mae_full_history": 33.97872471447471,
+        "model_mae_history_left_blank": 37.172481686834594,
+        "persistence_mae": 39.05348837209302
+      },
       "prediction_interval": {
         "low": 0.6077348462686933,
         "high": 1.3319684372723668,
@@ -1442,6 +1472,11 @@
           "resamples": 1000,
           "blocks": 78
         }
+      },
+      "blank_history_check": {
+        "model_mae_full_history": 34.14584744511357,
+        "model_mae_history_left_blank": 37.34894921949333,
+        "persistence_mae": 39.084917765076405
       },
       "prediction_interval": {
         "low": 0.6037595048024724,

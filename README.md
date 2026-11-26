@@ -10,7 +10,7 @@ actually fail at, forecasting the days ahead, and compares it with the obvious b
 ## Results
 
 <!-- RESULTS:START -->
-_Generated from `reports/metrics.json` on 2026-11-26 by `python -m src.aqi.build`. Do not edit by hand._
+_Generated from `reports/metrics.json` on 2026-11-27 by `python -m src.aqi.build`. Do not edit by hand._
 
 **Test:** 2019-01-01 to 2020-06-30, 8,790 city-days across 17 cities. The settings (target type, tree depth, number of trees, prediction range) were chosen on 2018 only; the test years were scored once.
 
@@ -28,15 +28,15 @@ The 80% prediction range (forecast × 0.76 to × 1.19, estimated on 2018) contai
 
 **How far ahead.** One model per horizon, each tuned on 2018 only and scored on the test years. 'Same as today' is the baseline; a negative change means the model's average error is lower.
 
-| Days ahead | XGBoost MAE | 'Same as today' MAE | Error vs 'same as today' (95% range) | AQI history only | 80% range held | Test days |
-|---|---|---|---|---|---|---|
-| 1 | 18.5 | 21.5 | -13.8% (-15.6% to -11.8%) | -1.5% | 80% | 8,790 |
-| 2 | 28.0 | 30.7 | -8.7% (-10.8% to -6.6%) | -5.5% | 79% | 8,733 |
-| 3 | 31.5 | 35.2 | -10.7% (-13.1% to -8.5%) | -8.0% | 79% | 8,686 |
-| 4 | 33.0 | 37.8 | -12.6% (-15.0% to -10.2%) | -9.8% | 79% | 8,647 |
-| 5 | 33.6 | 38.6 | -12.9% (-15.5% to -10.4%) | -9.9% | 80% | 8,622 |
-| 6 | 34.0 | 39.1 | -13.0% (-15.8% to -9.9%) | -10.0% | 80% | 8,600 |
-| 7 | 34.1 | 39.1 | -12.6% (-15.7% to -9.3%) | -9.5% | 80% | 8,573 |
+| Days ahead | XGBoost MAE | 'Same as today' MAE | Error vs 'same as today' (95% range) | AQI history only | MAE if the week's history is left blank | 80% range held | Test days |
+|---|---|---|---|---|---|---|---|
+| 1 | 18.5 | 21.5 | -13.8% (-15.6% to -11.8%) | -1.5% | 20.0 | 80% | 8,790 |
+| 2 | 28.0 | 30.7 | -8.7% (-10.8% to -6.6%) | -5.5% | 29.7 | 79% | 8,733 |
+| 3 | 31.5 | 35.2 | -10.7% (-13.1% to -8.5%) | -8.0% | 34.5 | 79% | 8,686 |
+| 4 | 33.0 | 37.8 | -12.6% (-15.0% to -10.2%) | -9.8% | 36.9 | 79% | 8,647 |
+| 5 | 33.6 | 38.6 | -12.9% (-15.5% to -10.4%) | -9.9% | 37.2 | 80% | 8,622 |
+| 6 | 34.0 | 39.1 | -13.0% (-15.8% to -9.9%) | -10.0% | 37.2 | 80% | 8,600 |
+| 7 | 34.1 | 39.1 | -12.6% (-15.7% to -9.3%) | -9.5% | 37.3 | 80% | 8,573 |
 
 | Where | XGBoost MAE | 'Tomorrow = today' MAE | Days |
 |---|---|---|---|

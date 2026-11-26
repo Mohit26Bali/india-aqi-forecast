@@ -60,6 +60,12 @@ class TestHorizons:
         for h in by:
             assert by[h]["skill_ci95"]["xgboost"]["skill"][0] > 0.03, h
 
+    def test_filling_a_blank_history_still_beats_same_as_today_at_every_horizon(self, week):
+        for h, block in week.metrics["by_horizon"].items():
+            check = block["blank_history_check"]
+            assert check["model_mae_history_left_blank"] < check["persistence_mae"], h
+            assert check["model_mae_history_left_blank"] >= check["model_mae_full_history"], h
+
     def test_the_one_day_headline_equals_the_one_day_horizon(self, week):
         assert week.metrics["test"] == week.metrics["by_horizon"]["1"]["test"]
 
@@ -80,7 +86,7 @@ class TestAppFeaturesMatchTrainingFeatures:
                        "aqi_history": [None if np.isnan(v) else float(v) for v in history],
                        "pollutants": {p: float(row[p]) for p in D.POLLUTANT_COLUMNS if not np.isnan(row[p])},
                        "pm25_history": [None if np.isnan(v) else float(v) for v in pm]}
-            if np.isnan(history[0]):
+            if np.isnan(history).any() or np.isnan(pm).any():       # the app fills gaps; training leaves them missing
                 continue
             built = service.feature_row(service.parse(payload, cities), F.FEATURES).iloc[0]
             expected = row[F.FEATURES].astype(float)
