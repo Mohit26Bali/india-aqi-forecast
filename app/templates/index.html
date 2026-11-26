@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tomorrow's air quality</h1>
+<p class="lead">Enter today's AQI and the previous week's. Pollutant readings are optional but make the forecast noticeably better
+(PM2.5 matters most).</p>
+
+<div class="layout">
+  <form id="form" novalidate>
+    <label>City
+      <select id="city" name="city">{% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+    </label>
+    <label>Today's date
+      <input id="date" name="date" type="date" required>
+    </label>
+
+    <fieldset>
+      <legend>AQI, today first <span class="hint">leave a day blank if you don't have it</span></legend>
+      <div class="grid8" id="history"></div>
+    </fieldset>
+
+    <details>
+      <summary>Today's pollutant readings (optional)</summary>
+      <div class="grid4" id="pollutants"></div>
+      <p class="hint">PM2.5 and PM10 in µg/m³, CO in mg/m³. If you leave today's AQI blank, it is calculated from these (needs three, including PM2.5 or PM10).</p>
+      <div class="group"><span class="hint">PM2.5 for the last 7 days, today first (optional)</span>
+        <div class="grid7" id="pm25history"></div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="submit" id="go">Forecast tomorrow</button>
+      <button type="button" id="example" class="secondary">Fill an example</button>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+  </form>
+
+  <section id="result" class="result" aria-live="polite" hidden>
+    <div class="cats"><div><span class="label">Today</span><span id="todayAqi" class="num"></span><span id="todayCat" class="pill"></span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><span class="label">Tomorrow (forecast)</span><span id="fAqi" class="num big"></span><span id="fCat" class="pill"></span></div></div>
+    <p class="range">80% range: <strong id="range"></strong></p>
+    <p id="advice" class="advice"></p>
+    <p id="explanation"></p>
+    <h2>What moves the forecast</h2>
+    <ul id="bars" class="bars"></ul>
+    <p id="notes" class="notes"></p>
+    <p class="hint" id="caveat"></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

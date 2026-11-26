@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}How good is it? | India AQI Forecast{% endblock %}
+{% block content %}
+{% if missing %}<h1>Page not found</h1><p><a href="{{ url_for('home') }}">Back to the forecast</a></p>{% else %}
+{% set t = metrics.test %}
+{% set x = t.xgboost %}{% set p = t.persistence %}{% set a = t.xgboost_aqi_only %}
+{% set e = metrics.external_2022_2024 %}
+<h1>How good is the forecast?</h1>
+<p class="lead">Every number here is read from <code>reports/metrics.json</code>, the same file the README is generated from.</p>
+
+<section>
+  <h2>Against the obvious alternatives</h2>
+  <p>Test period {{ metrics.split.test_from }} to {{ metrics.split.test_to }}: {{ "{:,}".format(metrics.split.test_rows) }} city-days, {{ metrics.split.cities|length }} cities.
+  The simplest forecast, "tomorrow will equal today", is off by <strong>{{ "%.1f"|format(p.mae) }}</strong> AQI points on average.
+  This model is off by <strong>{{ "%.1f"|format(x.mae) }}</strong>
+  ({{ "%.0f"|format(-100 * x.skill_vs_persistence) }}% lower; 95% range
+  {{ "%.0f"|format(-100 * metrics.skill_ci95.xgboost.skill[1]) }}% to {{ "%.0f"|format(-100 * metrics.skill_ci95.xgboost.skill[0]) }}%).</p>
+  <table>
+    <thead><tr><th>Forecast</th><th>Average error (AQI points)</th><th>R²</th></tr></thead>
+    <tbody>
+    {% for key in ["xgboost", "xgboost_aqi_only", "linear_ar", "weekly_mean", "persistence"] %}
+      <tr><td>{{ t[key].label }}</td><td>{{ "%.1f"|format(t[key].mae) }}</td><td>{{ "%.3f"|format(t[key].r2) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Using only the AQI history ({{ "%.1f"|format(a.mae) }}) is barely better than persistence. The improvement comes from the pollutant readings,
+  mainly PM2.5, so a forecast without pollutant inputs is only about as good as "tomorrow = today".</p>
+</section>
+
+<section>
+  <h2>The range shown with each forecast</h2>
+  <p>The 80% range is the forecast times {{ "%.2f"|format(metrics.prediction_interval.low) }} to {{ "%.2f"|format(metrics.prediction_interval.high) }}.
+  On the test days it contained the real value {{ "%.0f"|format(100 * metrics.prediction_interval.coverage_on_test) }}% of the time.</p>
+</section>
+
+<section>
+  <h2>Two to four years later</h2>
+  <p>Official CPCB data for {{ e.cities|join(", ") }} (2022-2024), scored with the AQI-history-only version of the model:
+  average error {{ "%.1f"|format(e.scores.model.mae) }} against {{ "%.1f"|format(e.scores.persistence.mae) }} for "tomorrow = today".
+  The gain is small ({{ "%.1f"|format(-100 * e.scores.model.skill_vs_persistence) }}%) because AQI levels in most of these cities fell after 2020.</p>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul>{% for item in card.limits %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p>Cities covered: {{ card.cities|join(", ") }}.</p>
+</section>
+{% endif %}
+{% endblock %}

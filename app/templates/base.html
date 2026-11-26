@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}India AQI Forecast{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('home') }}">India AQI Forecast</a>
+    <nav>
+      <a href="{{ url_for('home') }}">Forecast</a>
+      <a href="{{ url_for('about') }}">How good is it?</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Student project. Forecasts come from a model trained on 2015-2020 data; not for health or regulatory decisions.</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
