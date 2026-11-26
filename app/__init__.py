@@ -11,6 +11,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import shap
 import xgboost as xgb
 from flask import Flask, jsonify, render_template, request
@@ -45,10 +46,12 @@ def create_app(root: Path = ROOT, rate_limit: int = RATE_LIMIT) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 20 * 1024          # a request is a few hundred bytes
     card = json.loads((root / "models" / "model_card.json").read_text(encoding="utf-8"))
     metrics = json.loads((root / "reports" / "metrics.json").read_text(encoding="utf-8"))
-    model = xgb.XGBRegressor()
-    model.load_model(str(root / "models" / "aqi_forecaster.json"))
-    explainer = shap.TreeExplainer(model)
-    features, params, interval, cities = card["features"], card["params"], card["prediction_interval"], card["cities"]
+    features, cities, horizons = card["features"], card["cities"], card["horizons"]
+    models, explainers = {}, {}
+    for h in horizons:
+        models[h] = xgb.XGBRegressor()
+        models[h].load_model(str(root / "models" / f"aqi_forecaster_h{h}.json"))
+        explainers[h] = shap.TreeExplainer(models[h])
     limiter = RateLimiter(rate_limit, RATE_WINDOW)
     log_path = os.environ.get("AQI_LOG_DB")
 
@@ -101,7 +104,7 @@ def create_app(root: Path = ROOT, rate_limit: int = RATE_LIMIT) -> Flask:
 
     @app.get("/api/metrics")
     def api_metrics():
-        return jsonify({"test": card["test"], "prediction_interval": interval, "limits": card["limits"]})
+        return jsonify({"test": card["test"], "horizons": horizons, "limits": card["limits"]})
 
     @app.post("/api/predict")
     def predict():
@@ -116,23 +119,31 @@ def create_app(root: Path = ROOT, rate_limit: int = RATE_LIMIT) -> Flask:
             return error(str(exc), 422)
 
         row = service.feature_row(parsed, features)
-        raw = float(model.predict(row)[0])
         today = parsed.history[0]
-        forecast = float(np.clip(today + raw if params["target"] == "delta" else raw, 0, 500))
-        values = explainer.shap_values(row)[0]
-        contributions = explain.group({n: float(v) for n, v in zip(features, values)})
-        low, high = forecast * interval["low"], forecast * interval["high"]
-        bucket = cpcb.bucket_name(forecast)
-        log(parsed.city, str(parsed.date.date()), forecast)
+        outlook = []
+        for h, info in horizons.items():
+            raw = float(models[h].predict(row)[0])
+            forecast = float(np.clip(today + raw if info["params"]["target"] == "delta" else raw, 0, 500))
+            values = explainers[h].shap_values(row)[0]
+            contributions = explain.group({n: float(v) for n, v in zip(features, values)})
+            interval = info["prediction_interval"]
+            bucket = cpcb.bucket_name(forecast)
+            outlook.append({
+                "days_ahead": int(h), "date": str((parsed.date + pd.Timedelta(days=int(h))).date()),
+                "aqi": round(forecast, 1), "category": bucket,
+                "range_80": [round(min(forecast * interval["low"], 500), 1), round(min(forecast * interval["high"], 500), 1)],
+                "range_held_on_test": round(interval["coverage_on_test"], 2),
+                "advice": explain.ADVICE.get(bucket, ""),
+                "explanation": explain.sentence(contributions, today, forecast, info["params"]["target"], int(h)),
+                "contributions": contributions[:6],
+            })
+        log(parsed.city, str(parsed.date.date()), outlook[0]["aqi"])
         return jsonify({
             "city": parsed.city, "date": str(parsed.date.date()),
             "today": {"aqi": round(today, 1), "category": cpcb.bucket_name(today)},
-            "forecast": {"aqi": round(forecast, 1), "category": bucket, "range_80": [round(min(low, 500), 1), round(min(high, 500), 1)],
-                         "advice": explain.ADVICE.get(bucket, "")},
-            "explanation": explain.sentence(contributions, today, forecast, params["target"]),
-            "contributions": contributions[:6],
+            "outlook": outlook,
             "notes": parsed.notes,
-            "caveat": "Forecast from a model trained on 2015-2020 city data. Not for health or regulatory decisions.",
+            "caveat": "Forecast from a model trained on 2015-2020 city data; the further ahead, the less certain. Not for health or regulatory decisions.",
         })
 
     return app

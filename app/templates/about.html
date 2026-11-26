@@ -28,6 +28,21 @@
 </section>
 
 <section>
+  <h2>How far ahead can it see?</h2>
+  <p>A separate model is trained for each day ahead. Error grows with the horizon for every method; the table shows whether the model still
+  beats "same as today".</p>
+  <table>
+    <thead><tr><th>Days ahead</th><th>Model error</th><th>"Same as today" error</th><th>Difference</th><th>80% range held</th></tr></thead>
+    <tbody>
+    {% for h, v in card.horizons.items() %}
+      <tr><td>{{ h }}</td><td>{{ "%.1f"|format(v.test_mae) }}</td><td>{{ "%.1f"|format(v.persistence_mae) }}</td>
+          <td>{{ "%+.1f"|format(100 * v.error_vs_persistence) }}%</td><td>{{ "%.0f"|format(100 * v.prediction_interval.coverage_on_test) }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
   <h2>The range shown with each forecast</h2>
   <p>The 80% range is the forecast times {{ "%.2f"|format(metrics.prediction_interval.low) }} to {{ "%.2f"|format(metrics.prediction_interval.high) }}.
   On the test days it contained the real value {{ "%.0f"|format(100 * metrics.prediction_interval.coverage_on_test) }}% of the time.</p>

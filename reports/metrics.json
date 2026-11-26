@@ -68,7 +68,16 @@
       }
     }
   },
-  "task": "Forecast tomorrow's AQI (daily, per city) from information known at the end of today",
+  "task": "Forecast the AQI 1 to 7 days ahead (daily, per city) from information known at the end of today",
+  "horizons_days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
   "split": {
     "train_target_dates": "before 2019-01-01",
     "validation_year": "2018",
@@ -236,7 +245,7 @@
       "skill_vs_persistence": -0.32682018692643755
     },
     "persistence": {
-      "label": "Persistence: tomorrow = today",
+      "label": "Persistence: same as today",
       "n": 8790,
       "r2": 0.8298482501615223,
       "mae": 21.500227531285553,
@@ -566,6 +575,883 @@
     "doy_sin",
     "doy_cos"
   ],
+  "by_horizon": {
+    "1": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8790,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8790,
+          "r2": 0.8854707153714849,
+          "mae": 18.52410488888257,
+          "rmse": 28.474547955562237,
+          "category_exact": 0.7566552901023891,
+          "category_within_one": 0.9973833902161547,
+          "alert_days": 588,
+          "alert_recall": 0.7465986394557823,
+          "alert_precision": 0.8377862595419847,
+          "skill_vs_persistence": 0.13842284404071303
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8790,
+          "r2": 0.8489293794263991,
+          "mae": 21.169989366473608,
+          "rmse": 32.70307352753064,
+          "category_exact": 0.7321956769055745,
+          "category_within_one": 0.9946530147895336,
+          "alert_days": 588,
+          "alert_recall": 0.7108843537414966,
+          "alert_precision": 0.8007662835249042,
+          "skill_vs_persistence": 0.015359752092456103
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8790,
+          "r2": 0.8470564804692766,
+          "mae": 21.4756586257845,
+          "rmse": 32.90516737062759,
+          "category_exact": 0.7265073947667804,
+          "category_within_one": 0.9947667804323095,
+          "alert_days": 588,
+          "alert_recall": 0.6751700680272109,
+          "alert_precision": 0.8151950718685832,
+          "skill_vs_persistence": 0.0011427276974302902
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8790,
+          "r2": 0.7291796545639192,
+          "mae": 28.526935912021237,
+          "rmse": 43.78639676444569,
+          "category_exact": 0.6582480091012515,
+          "category_within_one": 0.9824800910125142,
+          "alert_days": 588,
+          "alert_recall": 0.5697278911564626,
+          "alert_precision": 0.6950207468879668,
+          "skill_vs_persistence": -0.32682018692643755
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8790,
+          "r2": 0.8298482501615223,
+          "mae": 21.500227531285553,
+          "rmse": 34.706975886687246,
+          "category_exact": 0.7328782707622298,
+          "category_within_one": 0.9930602957906712,
+          "alert_days": 588,
+          "alert_recall": 0.7653061224489796,
+          "alert_precision": 0.7601351351351351,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.1181146242242181,
+            0.15559206741974496
+          ],
+          "mae_improvement": [
+            2.413242827475781,
+            3.5940588942946783
+          ],
+          "resamples": 1000,
+          "blocks": 79
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            -0.0012210070361577173,
+            0.03080569485425007
+          ],
+          "mae_improvement": [
+            -0.027050237528272437,
+            0.6801541856572446
+          ],
+          "resamples": 1000,
+          "blocks": 79
+        },
+        "linear_ar": {
+          "skill": [
+            -0.01765056306600412,
+            0.01759649213080618
+          ],
+          "mae_improvement": [
+            -0.3643795541500311,
+            0.3967417105174371
+          ],
+          "resamples": 1000,
+          "blocks": 79
+        }
+      },
+      "prediction_interval": {
+        "low": 0.7620541561509298,
+        "high": 1.1891762532629462,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7964732650739477
+      }
+    },
+    "2": {
+      "params": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8733,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8733,
+          "r2": 0.7462193120938562,
+          "mae": 28.000412619374647,
+          "rmse": 42.23839015788282,
+          "category_exact": 0.6476583075689912,
+          "category_within_one": 0.9860300011450819,
+          "alert_days": 579,
+          "alert_recall": 0.6303972366148531,
+          "alert_precision": 0.7032755298651252,
+          "skill_vs_persistence": 0.08661565463028431
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8733,
+          "r2": 0.727976486247278,
+          "mae": 28.97590002422342,
+          "rmse": 43.73018306474223,
+          "category_exact": 0.6436505210122524,
+          "category_within_one": 0.9828237718996908,
+          "alert_days": 579,
+          "alert_recall": 0.6113989637305699,
+          "alert_precision": 0.6833976833976834,
+          "skill_vs_persistence": 0.05479487624369428
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8733,
+          "r2": 0.7251546059142109,
+          "mae": 29.546035220694435,
+          "rmse": 43.95641895170597,
+          "category_exact": 0.635978472460781,
+          "category_within_one": 0.9836253292110386,
+          "alert_days": 579,
+          "alert_recall": 0.5198618307426598,
+          "alert_precision": 0.7082352941176471,
+          "skill_vs_persistence": 0.036196844483241564
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8733,
+          "r2": 0.6731079649853191,
+          "mae": 31.33854836335084,
+          "rmse": 47.93803649859062,
+          "category_exact": 0.6320851940913775,
+          "category_within_one": 0.9762968052215734,
+          "alert_days": 579,
+          "alert_recall": 0.5354058721934369,
+          "alert_precision": 0.6431535269709544,
+          "skill_vs_persistence": -0.022275631105884264
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8733,
+          "r2": 0.6609048572258167,
+          "mae": 30.655673880682468,
+          "rmse": 48.82461830674896,
+          "category_exact": 0.6407878163288675,
+          "category_within_one": 0.9743501660368716,
+          "alert_days": 579,
+          "alert_recall": 0.6424870466321243,
+          "alert_precision": 0.6283783783783784,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.06575668700284949,
+            0.1075501705654183
+          ],
+          "mae_improvement": [
+            1.9023059149369255,
+            3.5133831604940364
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.033886725924988544,
+            0.07690880261874855
+          ],
+          "mae_improvement": [
+            0.9697739629430814,
+            2.4637338915132334
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.013533485301002691,
+            0.06086982819723325
+          ],
+          "mae_improvement": [
+            0.38958408359126817,
+            1.960287985184671
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6636588214884359,
+        "high": 1.2644661689147443,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7920531317989237
+      }
+    },
+    "3": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8686,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8686,
+          "r2": 0.6837747308313034,
+          "mae": 31.457930300044225,
+          "rmse": 46.84588719602374,
+          "category_exact": 0.6203085424821552,
+          "category_within_one": 0.9791618696753396,
+          "alert_days": 567,
+          "alert_recall": 0.5573192239858906,
+          "alert_precision": 0.6475409836065574,
+          "skill_vs_persistence": 0.10725425608377104
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8686,
+          "r2": 0.6720644700611562,
+          "mae": 32.42087410442186,
+          "rmse": 47.70538653734453,
+          "category_exact": 0.6051116739580935,
+          "category_within_one": 0.97582316371172,
+          "alert_days": 567,
+          "alert_recall": 0.6102292768959435,
+          "alert_precision": 0.6290909090909091,
+          "skill_vs_persistence": 0.07992683896544173
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8686,
+          "r2": 0.6725700048518366,
+          "mae": 32.665481794158076,
+          "rmse": 47.668601816020924,
+          "category_exact": 0.6049965461662445,
+          "category_within_one": 0.9768593138383606,
+          "alert_days": 567,
+          "alert_recall": 0.47442680776014107,
+          "alert_precision": 0.6481927710843374,
+          "skill_vs_persistence": 0.07298510847464468
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8686,
+          "r2": 0.6406593792883929,
+          "mae": 32.787958181200175,
+          "rmse": 49.93744745267817,
+          "category_exact": 0.6155883030163481,
+          "category_within_one": 0.9720239465807046,
+          "alert_days": 567,
+          "alert_recall": 0.5238095238095238,
+          "alert_precision": 0.6136363636363636,
+          "skill_vs_persistence": 0.06950934664863806
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8686,
+          "r2": 0.5631268634390809,
+          "mae": 35.23727837900069,
+          "rmse": 55.06185686998748,
+          "category_exact": 0.5970527285286669,
+          "category_within_one": 0.961317061938752,
+          "alert_days": 567,
+          "alert_recall": 0.5802469135802469,
+          "alert_precision": 0.5585738539898133,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.08532165253886102,
+            0.13095865535325898
+          ],
+          "mae_improvement": [
+            2.8432267354207736,
+            4.834775651704747
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.05407064524532096,
+            0.1074836792491505
+          ],
+          "mae_improvement": [
+            1.7707238159855268,
+            3.9830330474448394
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.04628941718659549,
+            0.10140491057448157
+          ],
+          "mae_improvement": [
+            1.503054356656561,
+            3.8265648901076506
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6473442218848046,
+        "high": 1.3233967502836428,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7931153580474326
+      }
+    },
+    "4": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8647,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8647,
+          "r2": 0.6560204608629999,
+          "mae": 33.002634733465555,
+          "rmse": 48.59651836449808,
+          "category_exact": 0.6003238117266104,
+          "category_within_one": 0.9765236498207471,
+          "alert_days": 555,
+          "alert_recall": 0.5441441441441441,
+          "alert_precision": 0.6278586278586279,
+          "skill_vs_persistence": 0.12601973974103842
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8647,
+          "r2": 0.6431433426029459,
+          "mae": 34.042917138429765,
+          "rmse": 49.49778356959373,
+          "category_exact": 0.587255695616977,
+          "category_within_one": 0.9735168266450792,
+          "alert_days": 555,
+          "alert_recall": 0.5927927927927928,
+          "alert_precision": 0.5927927927927928,
+          "skill_vs_persistence": 0.09847083964938907
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8647,
+          "r2": 0.6472342475131492,
+          "mae": 34.11787564264546,
+          "rmse": 49.21325139643097,
+          "category_exact": 0.5904938128830808,
+          "category_within_one": 0.9746732970972591,
+          "alert_days": 555,
+          "alert_recall": 0.46126126126126127,
+          "alert_precision": 0.64,
+          "skill_vs_persistence": 0.09648577834891592
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8647,
+          "r2": 0.6222531202452735,
+          "mae": 33.634034925407654,
+          "rmse": 50.92596809245196,
+          "category_exact": 0.6036775760379323,
+          "category_within_one": 0.9687752977911415,
+          "alert_days": 555,
+          "alert_recall": 0.5135135135135135,
+          "alert_precision": 0.5888429752066116,
+          "skill_vs_persistence": 0.10929891400885694
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8647,
+          "r2": 0.5095613346809964,
+          "mae": 37.76130449867006,
+          "rmse": 58.02714478267448,
+          "category_exact": 0.5773100497282294,
+          "category_within_one": 0.9547820053197641,
+          "alert_days": 555,
+          "alert_recall": 0.563963963963964,
+          "alert_precision": 0.5314091680814941,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.10169878794321924,
+            0.14997622731070356
+          ],
+          "mae_improvement": [
+            3.6527027072483738,
+            5.997351282158489
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.06944833340127934,
+            0.12657853574887587
+          ],
+          "mae_improvement": [
+            2.4609472259172622,
+            5.055583606727772
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.06668355889989698,
+            0.1252851553698415
+          ],
+          "mae_improvement": [
+            2.3216019505807695,
+            5.031309248299438
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6367943019269633,
+        "high": 1.3499327072179679,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7935700242858795
+      }
+    },
+    "5": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 500
+      },
+      "test_rows": 8622,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8622,
+          "r2": 0.6430138482079842,
+          "mae": 33.63379111148614,
+          "rmse": 49.29633798193868,
+          "category_exact": 0.5909301786128508,
+          "category_within_one": 0.9739039665970772,
+          "alert_days": 547,
+          "alert_recall": 0.5338208409506399,
+          "alert_precision": 0.6008230452674898,
+          "skill_vs_persistence": 0.12912351844596492
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8622,
+          "r2": 0.6232209970343106,
+          "mae": 34.80365920105547,
+          "rmse": 50.644503776110994,
+          "category_exact": 0.5786360473208072,
+          "category_within_one": 0.9703085131060079,
+          "alert_days": 547,
+          "alert_recall": 0.5850091407678245,
+          "alert_precision": 0.5755395683453237,
+          "skill_vs_persistence": 0.09883223780057415
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8622,
+          "r2": 0.6319609140533203,
+          "mae": 34.79609205532434,
+          "rmse": 50.053672260629355,
+          "category_exact": 0.5830433774066341,
+          "category_within_one": 0.9737879842263976,
+          "alert_days": 547,
+          "alert_recall": 0.45521023765996343,
+          "alert_precision": 0.6209476309226932,
+          "skill_vs_persistence": 0.09902817316890322
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8622,
+          "r2": 0.6068768908669309,
+          "mae": 34.32432840684406,
+          "rmse": 51.73128434397218,
+          "category_exact": 0.5962653676641151,
+          "category_within_one": 0.9672929714683368,
+          "alert_days": 547,
+          "alert_recall": 0.5082266910420475,
+          "alert_precision": 0.5743801652892562,
+          "skill_vs_persistence": 0.11124350342863398
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8622,
+          "r2": 0.4800695648320078,
+          "mae": 38.620621665506846,
+          "rmse": 59.492414366876936,
+          "category_exact": 0.5644861980978891,
+          "category_within_one": 0.9522152632799814,
+          "alert_days": 547,
+          "alert_recall": 0.5630712979890311,
+          "alert_precision": 0.5211505922165821,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.10374524294416727,
+            0.15476158149420827
+          ],
+          "mae_improvement": [
+            3.654754540318054,
+            6.420007692784019
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.06404747690420258,
+            0.13094753623022284
+          ],
+          "mae_improvement": [
+            2.2448131043342117,
+            5.401109564963457
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.06683417447308931,
+            0.1280234057796846
+          ],
+          "mae_improvement": [
+            2.34628954345275,
+            5.321780198776973
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6199116314624115,
+        "high": 1.3461558615887534,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7957550452331246
+      }
+    },
+    "6": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8600,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8600,
+          "r2": 0.6367888210176172,
+          "mae": 33.97872471447471,
+          "rmse": 49.558524762500475,
+          "category_exact": 0.586046511627907,
+          "category_within_one": 0.9733720930232558,
+          "alert_days": 543,
+          "alert_recall": 0.5174953959484346,
+          "alert_precision": 0.6148796498905909,
+          "skill_vs_persistence": 0.1299439273968841
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8600,
+          "r2": 0.6181095164914199,
+          "mae": 35.1488022023578,
+          "rmse": 50.81690193405294,
+          "category_exact": 0.5754651162790698,
+          "category_within_one": 0.97,
+          "alert_days": 543,
+          "alert_recall": 0.6003683241252302,
+          "alert_precision": 0.5927272727272728,
+          "skill_vs_persistence": 0.09998303179813883
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8600,
+          "r2": 0.6215602816304899,
+          "mae": 35.3901040872467,
+          "rmse": 50.58678998655512,
+          "category_exact": 0.575,
+          "category_within_one": 0.9732558139534884,
+          "alert_days": 543,
+          "alert_recall": 0.430939226519337,
+          "alert_precision": 0.6077922077922078,
+          "skill_vs_persistence": 0.09380427812087888
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8600,
+          "r2": 0.5944348944642969,
+          "mae": 34.90162707641196,
+          "rmse": 52.36837011721848,
+          "category_exact": 0.586046511627907,
+          "category_within_one": 0.9670930232558139,
+          "alert_days": 543,
+          "alert_recall": 0.4953959484346225,
+          "alert_precision": 0.5557851239669421,
+          "skill_vs_persistence": 0.10631217514100255
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8600,
+          "r2": 0.464668215202382,
+          "mae": 39.05348837209302,
+          "rmse": 60.16588116045467,
+          "category_exact": 0.5637209302325581,
+          "category_within_one": 0.9497674418604651,
+          "alert_days": 543,
+          "alert_recall": 0.5561694290976059,
+          "alert_precision": 0.5101351351351351,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.09947069750546902,
+            0.15821429222606184
+          ],
+          "mae_improvement": [
+            3.5810128583905625,
+            6.6675314017450775
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.061484325683716264,
+            0.13300027063161018
+          ],
+          "mae_improvement": [
+            2.2364079476824967,
+            5.569059947277103
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.059455924727642176,
+            0.12597460325389478
+          ],
+          "mae_improvement": [
+            2.0962565200995593,
+            5.264559900725239
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6077348462686933,
+        "high": 1.3319684372723668,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7981395348837209
+      }
+    },
+    "7": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "params_aqi_only_model": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "test_rows": 8573,
+      "test": {
+        "xgboost": {
+          "label": "XGBoost, all features",
+          "n": 8573,
+          "r2": 0.6330635660631325,
+          "mae": 34.14584744511357,
+          "rmse": 49.74360557850731,
+          "category_exact": 0.5838096349002683,
+          "category_within_one": 0.9742213927446635,
+          "alert_days": 538,
+          "alert_recall": 0.5297397769516728,
+          "alert_precision": 0.6089743589743589,
+          "skill_vs_persistence": 0.12636767843927899
+        },
+        "xgboost_aqi_only": {
+          "label": "XGBoost, AQI history only",
+          "n": 8573,
+          "r2": 0.6140592680939255,
+          "mae": 35.363254043417136,
+          "rmse": 51.01550043746741,
+          "category_exact": 0.5742447218010032,
+          "category_within_one": 0.9716551965472997,
+          "alert_days": 538,
+          "alert_recall": 0.5892193308550185,
+          "alert_precision": 0.5947467166979362,
+          "skill_vs_persistence": 0.09521994504449727
+        },
+        "linear_ar": {
+          "label": "Linear autoregression on AQI history",
+          "n": 8573,
+          "r2": 0.6146788156325695,
+          "mae": 35.81141322879513,
+          "rmse": 50.97453660580627,
+          "category_exact": 0.5723783972938294,
+          "category_within_one": 0.971421905983903,
+          "alert_days": 538,
+          "alert_recall": 0.4312267657992565,
+          "alert_precision": 0.6105263157894737,
+          "skill_vs_persistence": 0.08375365034556248
+        },
+        "weekly_mean": {
+          "label": "7-day average AQI",
+          "n": 8573,
+          "r2": 0.5833153962782658,
+          "mae": 35.32741719573634,
+          "rmse": 53.00850671953,
+          "category_exact": 0.5794937594774291,
+          "category_within_one": 0.9652397060538901,
+          "alert_days": 538,
+          "alert_recall": 0.4944237918215613,
+          "alert_precision": 0.5507246376811594,
+          "skill_vs_persistence": 0.09613684214266172
+        },
+        "persistence": {
+          "label": "Persistence: same as today",
+          "n": 8573,
+          "r2": 0.4610361955065607,
+          "mae": 39.084917765076405,
+          "rmse": 60.28671822047101,
+          "category_exact": 0.5660795520821182,
+          "category_within_one": 0.9491426571795171,
+          "alert_days": 538,
+          "alert_recall": 0.5613382899628253,
+          "alert_precision": 0.5101351351351351,
+          "skill_vs_persistence": 0.0
+        }
+      },
+      "skill_ci95": {
+        "xgboost": {
+          "skill": [
+            0.0933162528350806,
+            0.15669433457483112
+          ],
+          "mae_improvement": [
+            3.4077904898042424,
+            6.536494546014981
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "xgboost_aqi_only": {
+          "skill": [
+            0.05739905944681655,
+            0.12929302176902757
+          ],
+          "mae_improvement": [
+            2.06267388229479,
+            5.44699134479705
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        },
+        "linear_ar": {
+          "skill": [
+            0.04496881903443417,
+            0.11948816802973812
+          ],
+          "mae_improvement": [
+            1.6396456539738848,
+            5.024002238955495
+          ],
+          "resamples": 1000,
+          "blocks": 78
+        }
+      },
+      "prediction_interval": {
+        "low": 0.6037595048024724,
+        "high": 1.340555762102906,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.8022862475212877
+      }
+    }
+  },
   "reconstruction_of_todays_aqi": {
     "rows_test": 8906,
     "cpcb_formula_applied_to_the_same_days_pollutants": {
@@ -682,6 +1568,288 @@
         "train_mean_aqi_2015_2020": 94.3361388742767,
         "mean_aqi_2022_2024": 74.93554327808471
       }
-    ]
+    ],
+    "by_horizon": {
+      "1": {
+        "days": 5429,
+        "scores": {
+          "model": {
+            "n": 5429,
+            "r2": 0.8890788792231841,
+            "mae": 17.38268781018142,
+            "rmse": 26.424387392089287,
+            "category_exact": 0.7568613004236507,
+            "category_within_one": 0.9968686682630319,
+            "alert_days": 243,
+            "alert_recall": 0.8106995884773662,
+            "alert_precision": 0.8678414096916299,
+            "skill_vs_persistence": 0.017238954851030663
+          },
+          "persistence": {
+            "n": 5429,
+            "r2": 0.878742357687114,
+            "mae": 17.687603610241297,
+            "rmse": 27.628185479640223,
+            "category_exact": 0.7601768281451464,
+            "category_within_one": 0.9965002762939767,
+            "alert_days": 243,
+            "alert_recall": 0.8189300411522634,
+            "alert_precision": 0.8189300411522634
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.003887392437705542,
+            0.029154477221100577
+          ],
+          "mae_improvement": [
+            0.06886983873667958,
+            0.5220891793818319
+          ],
+          "resamples": 1000,
+          "blocks": 156
+        }
+      },
+      "2": {
+        "days": 5423,
+        "scores": {
+          "model": {
+            "n": 5423,
+            "r2": 0.8208711731009204,
+            "mae": 22.603717545482237,
+            "rmse": 33.58761326063176,
+            "category_exact": 0.6824635810437027,
+            "category_within_one": 0.9893048128342246,
+            "alert_days": 243,
+            "alert_recall": 0.7242798353909465,
+            "alert_precision": 0.8262910798122066,
+            "skill_vs_persistence": 0.05764264326673085
+          },
+          "persistence": {
+            "n": 5423,
+            "r2": 0.7870410064404172,
+            "mae": 23.9863544163747,
+            "rmse": 36.62219711838182,
+            "category_exact": 0.6837543794947446,
+            "category_within_one": 0.9848792181449382,
+            "alert_days": 243,
+            "alert_recall": 0.7489711934156379,
+            "alert_precision": 0.7489711934156379
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.03751152898774486,
+            0.07587170368624588
+          ],
+          "mae_improvement": [
+            0.8675343124566809,
+            1.8950653938224387
+          ],
+          "resamples": 1000,
+          "blocks": 156
+        }
+      },
+      "3": {
+        "days": 5418,
+        "scores": {
+          "model": {
+            "n": 5418,
+            "r2": 0.7803408799741938,
+            "mae": 25.625876739659667,
+            "rmse": 37.20477501145581,
+            "category_exact": 0.6236618678479143,
+            "category_within_one": 0.9844961240310077,
+            "alert_days": 243,
+            "alert_recall": 0.720164609053498,
+            "alert_precision": 0.7847533632286996,
+            "skill_vs_persistence": 0.05651748341594698
+          },
+          "persistence": {
+            "n": 5418,
+            "r2": 0.7306871074096504,
+            "mae": 27.1609449981543,
+            "rmse": 41.195770980723225,
+            "category_exact": 0.6443337024732374,
+            "category_within_one": 0.9782207456626061,
+            "alert_days": 243,
+            "alert_recall": 0.7160493827160493,
+            "alert_precision": 0.7160493827160493
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.026367619021730737,
+            0.08162508345797423
+          ],
+          "mae_improvement": [
+            0.6919056376925911,
+            2.3406279163396553
+          ],
+          "resamples": 1000,
+          "blocks": 156
+        }
+      },
+      "4": {
+        "days": 5413,
+        "scores": {
+          "model": {
+            "n": 5413,
+            "r2": 0.7569309678810086,
+            "mae": 27.19983247228059,
+            "rmse": 39.13395705364804,
+            "category_exact": 0.6120450766672825,
+            "category_within_one": 0.9806022538333641,
+            "alert_days": 243,
+            "alert_recall": 0.6831275720164609,
+            "alert_precision": 0.7649769585253456,
+            "skill_vs_persistence": 0.069831234774681
+          },
+          "persistence": {
+            "n": 5413,
+            "r2": 0.6894022588938359,
+            "mae": 29.24182523554406,
+            "rmse": 44.237247288490195,
+            "category_exact": 0.6181415111767966,
+            "category_within_one": 0.970811010530205,
+            "alert_days": 243,
+            "alert_recall": 0.6995884773662552,
+            "alert_precision": 0.6995884773662552
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.040366950145414734,
+            0.09768727922440368
+          ],
+          "mae_improvement": [
+            1.1433108363270716,
+            2.9709956015772607
+          ],
+          "resamples": 1000,
+          "blocks": 155
+        }
+      },
+      "5": {
+        "days": 5408,
+        "scores": {
+          "model": {
+            "n": 5408,
+            "r2": 0.7374741496496655,
+            "mae": 28.29774325415933,
+            "rmse": 40.68366448944637,
+            "category_exact": 0.5976331360946746,
+            "category_within_one": 0.9748520710059172,
+            "alert_days": 243,
+            "alert_recall": 0.6584362139917695,
+            "alert_precision": 0.7511737089201878,
+            "skill_vs_persistence": 0.07894508297576508
+          },
+          "persistence": {
+            "n": 5408,
+            "r2": 0.6617580845765164,
+            "mae": 30.723187869822485,
+            "rmse": 46.17934191629938,
+            "category_exact": 0.6068786982248521,
+            "category_within_one": 0.965051775147929,
+            "alert_days": 243,
+            "alert_recall": 0.6790123456790124,
+            "alert_precision": 0.6818181818181818
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.04430573938216024,
+            0.10922615718260377
+          ],
+          "mae_improvement": [
+            1.2985284896724778,
+            3.507063120120576
+          ],
+          "resamples": 1000,
+          "blocks": 155
+        }
+      },
+      "6": {
+        "days": 5403,
+        "scores": {
+          "model": {
+            "n": 5403,
+            "r2": 0.7333226148094234,
+            "mae": 28.820855853956054,
+            "rmse": 40.99355641740679,
+            "category_exact": 0.5985563575791227,
+            "category_within_one": 0.974458634092171,
+            "alert_days": 242,
+            "alert_recall": 0.6611570247933884,
+            "alert_precision": 0.7441860465116279,
+            "skill_vs_persistence": 0.08044074276799729
+          },
+          "persistence": {
+            "n": 5403,
+            "r2": 0.6481943779131707,
+            "mae": 31.342032204330927,
+            "rmse": 47.0840585475949,
+            "category_exact": 0.6065148991301129,
+            "category_within_one": 0.9627984453081622,
+            "alert_days": 242,
+            "alert_recall": 0.6694214876033058,
+            "alert_precision": 0.6721991701244814
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.046156668439772494,
+            0.10983686242165884
+          ],
+          "mae_improvement": [
+            1.4122608023605219,
+            3.6367027706732795
+          ],
+          "resamples": 1000,
+          "blocks": 155
+        }
+      },
+      "7": {
+        "days": 5398,
+        "scores": {
+          "model": {
+            "n": 5398,
+            "r2": 0.7270488154749382,
+            "mae": 29.275812727824633,
+            "rmse": 41.44949703369119,
+            "category_exact": 0.5929974064468322,
+            "category_within_one": 0.974805483512412,
+            "alert_days": 241,
+            "alert_recall": 0.6639004149377593,
+            "alert_precision": 0.7373271889400922,
+            "skill_vs_persistence": 0.08514144481933694
+          },
+          "persistence": {
+            "n": 5398,
+            "r2": 0.6378241037994856,
+            "mae": 32.000370507595406,
+            "rmse": 47.745950674942264,
+            "category_exact": 0.5928121526491293,
+            "category_within_one": 0.9616524638755094,
+            "alert_days": 241,
+            "alert_recall": 0.6556016597510373,
+            "alert_precision": 0.6583333333333333
+          }
+        },
+        "skill_ci95": {
+          "skill": [
+            0.05401019413740791,
+            0.11684363464468354
+          ],
+          "mae_improvement": [
+            1.6548175666266869,
+            3.844792900544769
+          ],
+          "resamples": 1000,
+          "blocks": 155
+        }
+      }
+    }
   }
 }

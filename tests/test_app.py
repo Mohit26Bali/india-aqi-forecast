@@ -52,23 +52,38 @@ class TestPredict:
         assert r.status_code == 200
         body = r.get_json()
         assert body["today"]["category"] == "Very Poor"
-        assert 0 <= body["forecast"]["aqi"] <= 500
-        low, high = body["forecast"]["range_80"]
-        assert low <= body["forecast"]["aqi"] <= high
-        assert body["explanation"].startswith("Tomorrow's AQI is forecast at")
-        assert 1 <= len(body["contributions"]) <= 6 and body["notes"] == []
+        days = body["outlook"]
+        assert [d["days_ahead"] for d in days] == [1, 2, 3, 4, 5, 6, 7]
+        assert [d["date"] for d in days] == [f"2019-11-{6 + k:02d}" for k in range(1, 8)]
+        for d in days:
+            assert 0 <= d["aqi"] <= 500
+            low, high = d["range_80"]
+            assert low <= d["aqi"] <= high
+            assert 1 <= len(d["contributions"]) <= 6 and d["advice"]
+        assert days[0]["explanation"].startswith("Tomorrow's AQI is forecast at")
+        assert days[3]["explanation"].startswith("The AQI 4 days from now is forecast at")
+        assert body["notes"] == []
+
+    def test_the_further_ahead_the_wider_the_range(self, client):
+        days = post(client, GOOD).get_json()["outlook"]
+        width = [(d["range_80"][1] - d["range_80"][0]) / d["aqi"] for d in days]
+        assert width[-1] >= width[0] * 0.9          # relative width does not shrink as the horizon grows
+
+    def test_dates_in_2026_work(self, client):
+        r = post(client, {**GOOD, "date": "2026-11-26"})
+        assert r.status_code == 200 and r.get_json()["outlook"][0]["date"] == "2026-11-27"
 
     def test_forecast_follows_the_inputs_in_the_obvious_direction(self, client):
         clean = copy.deepcopy(GOOD)
         clean["aqi_history"] = [60, 62, 58, 64, 61, 59, 63, 60]
         clean["pollutants"] = {"PM2.5": 25, "PM10": 50, "NO2": 20, "CO": 0.5}
         clean["pm25_history"] = [25, 26, 24, 25, 27, 24, 25]
-        assert post(client, clean).get_json()["forecast"]["aqi"] < post(client, GOOD).get_json()["forecast"]["aqi"]
+        assert post(client, clean).get_json()["outlook"][0]["aqi"] < post(client, GOOD).get_json()["outlook"][0]["aqi"]
 
     def test_works_with_no_pollutants_and_says_so_when_history_is_short(self, client):
         r = post(client, {"city": "Mumbai", "date": "2020-02-01", "aqi_history": [110, 105]})
         assert r.status_code == 200
-        assert "missing" in " ".join(r.get_json()["notes"])
+        assert "missing" in " ".join(r.get_json()["notes"]) and len(r.get_json()["outlook"]) == 7
 
     def test_todays_aqi_is_calculated_from_pollutants_when_blank(self, client):
         r = post(client, {"city": "Delhi", "date": "2019-12-01", "pollutants": {"PM2.5": 60, "PM10": 100, "NO2": 80}})

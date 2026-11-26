@@ -16,11 +16,15 @@ from src.aqi import cpcb, data as D, features as F, model as M
 
 @dataclass
 class Result:
-    model: object
+    model: object               # the 1-day-ahead model (the headline)
     params: dict
     metrics: dict
-    test: pd.DataFrame          # test rows with every model's prediction
+    test: pd.DataFrame          # 1-day-ahead test rows with every model's prediction
     interval: dict
+    models: dict = None         # horizon (days) -> model
+    params_by_horizon: dict = None
+    intervals: dict = None
+    tests: dict = None          # horizon -> test rows with predictions
 
 
 def prepare(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -67,18 +71,23 @@ def nowcast_analysis(frame: pd.DataFrame) -> dict:
     }
 
 
-def run(frame: pd.DataFrame, bootstrap_resamples: int = 1000, with_nowcast: bool = True) -> Result:
-    train, test, fit_part, val_part = F.split(frame)
+
+NAMES = {"xgboost": "XGBoost, all features", "xgboost_aqi_only": "XGBoost, AQI history only",
+         "linear_ar": "Linear autoregression on AQI history", "weekly_mean": "7-day average AQI",
+         "persistence": "Persistence: same as today"}
+
+
+def _horizon(frame: pd.DataFrame, h: int, bootstrap_resamples: int) -> dict:
+    """Everything for one forecast horizon: settings chosen on 2018, final fit on all training years, test scored once."""
+    train, test, fit_part, val_part = F.split(frame, h)
     features = F.FEATURES
 
-    # 1. choose the settings on the validation year only
     chosen = M.select_on_validation(fit_part, val_part, features)
     params = {k: chosen[k] for k in ("target", "max_depth", "n_estimators")}
     chosen_aqi_only = M.select_on_validation(fit_part, val_part, F.AQI_ONLY_FEATURES)
     params_aqi_only = {k: chosen_aqi_only[k] for k in ("target", "max_depth", "n_estimators")}
     interval = _interval(None, params, fit_part, val_part, features)
 
-    # 2. refit on all training years, then score the test years once
     model = M.fit(train, features, **params)
     model_aqi_only = M.fit(train, F.AQI_ONLY_FEATURES, **params_aqi_only)
     ridge = M.ridge_forecaster(train, F.AQI_ONLY_FEATURES)
@@ -91,20 +100,25 @@ def run(frame: pd.DataFrame, bootstrap_resamples: int = 1000, with_nowcast: bool
     test["pred_persistence"] = M.persistence(test)
     test["pred_weekly_mean"] = M.weekly_mean(test)
 
-    names = {"xgboost": "XGBoost, all features", "xgboost_aqi_only": "XGBoost, AQI history only",
-             "linear_ar": "Linear autoregression on AQI history", "weekly_mean": "7-day average AQI",
-             "persistence": "Persistence: tomorrow = today"}
-    scores = {k: {"label": v, **M.metrics(y, test[f"pred_{k}"].to_numpy())} for k, v in names.items()}
+    scores = {k: {"label": v, **M.metrics(y, test[f"pred_{k}"].to_numpy())} for k, v in NAMES.items()}
     base_mae = scores["persistence"]["mae"]
     for k in scores:
         scores[k]["skill_vs_persistence"] = 1 - scores[k]["mae"] / base_mae
-
     blocks = ((test["Date"] - test["Date"].min()).dt.days // 7).to_numpy()
-    ci = {k: M.block_bootstrap_skill(y, test[f"pred_{k}"].to_numpy(), test["pred_persistence"].to_numpy(), blocks,
-                                     n=bootstrap_resamples)
+    ci = {k: M.block_bootstrap_skill(y, test[f"pred_{k}"].to_numpy(), test["pred_persistence"].to_numpy(), blocks, n=bootstrap_resamples)
           for k in ("xgboost", "xgboost_aqi_only", "linear_ar")}
+    return {"h": h, "train": train, "test": test, "y": y, "model": model, "params": params, "params_aqi_only": params_aqi_only,
+            "grid": chosen["grid"], "interval": interval, "scores": scores, "ci": ci, "features": features,
+            "coverage": _covered(y, test["pred_xgboost"].to_numpy(), interval)}
 
-    # 3. where it works and where it doesn't
+
+def run(frame: pd.DataFrame, bootstrap_resamples: int = 1000, with_nowcast: bool = True, horizons=F.HORIZONS) -> Result:
+    per = {h: _horizon(frame, h, bootstrap_resamples) for h in horizons}
+    first = per[min(horizons)]                      # the headline horizon (1 day ahead)
+    model, params, interval, test, scores, ci = first["model"], first["params"], first["interval"], first["test"], first["scores"], first["ci"]
+    train, y, features = first["train"], first["y"], first["features"]
+
+    # where it works and where it doesn't (headline horizon)
     def slice_metrics(mask):
         return {"xgboost": M.metrics(y[mask], test.loc[mask, "pred_xgboost"]),
                 "persistence": M.metrics(y[mask], test.loc[mask, "pred_persistence"])}
@@ -121,25 +135,34 @@ def run(frame: pd.DataFrame, bootstrap_resamples: int = 1000, with_nowcast: bool
                  "today AQI above 200": slice_metrics(high_today), "today AQI 200 or below": slice_metrics(~high_today),
                  "per_city": sorted(per_city, key=lambda r: r["city"])}
 
-    # 4. SHAP on a fixed sample of test rows
     sample = test.sample(n=min(1500, len(test)), random_state=M.SEED)
     shap_values = shap.TreeExplainer(model).shap_values(sample[features])
     importance = pd.Series(np.abs(shap_values).mean(axis=0), index=features).sort_values(ascending=False)
     top_shap = [{"feature": f, "mean_abs_shap": float(v)} for f, v in importance.head(10).items()]
 
+    by_horizon = {str(h): {
+        "params": r["params"], "params_aqi_only_model": r["params_aqi_only"], "test_rows": int(len(r["test"])),
+        "test": r["scores"], "skill_ci95": r["ci"],
+        "prediction_interval": {**r["interval"], "coverage_on_test": r["coverage"]},
+    } for h, r in per.items()}
+
     result_metrics = {
-        "task": "Forecast tomorrow's AQI (daily, per city) from information known at the end of today",
+        "task": "Forecast the AQI 1 to 7 days ahead (daily, per city) from information known at the end of today",
+        "horizons_days": list(per),
         "split": {"train_target_dates": f"before {D.TRAIN_END:%Y-%m-%d}", "validation_year": "2018", "test_from": f"{D.TRAIN_END:%Y-%m-%d}",
                   "test_to": f"{test['Date'].max():%Y-%m-%d}", "train_rows": int(len(train)), "test_rows": int(len(test)),
                   "cities": sorted(test["City"].unique().tolist())},
-        "selection": {"params": params, "params_aqi_only_model": params_aqi_only, "grid": chosen["grid"]},
+        "selection": {"params": params, "params_aqi_only_model": first["params_aqi_only"], "grid": first["grid"]},
         "test": scores,
         "skill_ci95": ci,
-        "prediction_interval": {**interval, "coverage_on_test": _covered(y, test["pred_xgboost"].to_numpy(), interval)},
+        "prediction_interval": {**interval, "coverage_on_test": first["coverage"]},
         "breakdown": breakdown,
         "top_shap_features": top_shap,
         "features": features,
+        "by_horizon": by_horizon,
     }
     if with_nowcast:
         result_metrics["reconstruction_of_todays_aqi"] = nowcast_analysis(frame)
-    return Result(model=model, params=params, metrics=result_metrics, test=test, interval=interval)
+    return Result(model=model, params=params, metrics=result_metrics, test=test, interval=interval,
+                  models={h: r["model"] for h, r in per.items()}, params_by_horizon={h: r["params"] for h, r in per.items()},
+                  intervals={h: r["interval"] for h, r in per.items()}, tests={h: r["test"] for h, r in per.items()})

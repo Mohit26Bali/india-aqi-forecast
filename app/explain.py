@@ -23,12 +23,14 @@ def group(shap_values: dict[str, float]) -> list[dict]:
     return sorted(({"label": k, "effect": round(v, 1)} for k, v in totals.items()), key=lambda r: -abs(r["effect"]))
 
 
-def sentence(contributions: list[dict], today: float, forecast: float, target: str) -> str:
+def sentence(contributions: list[dict], today: float, forecast: float, target: str, days_ahead: int = 1) -> str:
+    when = "Tomorrow's" if days_ahead == 1 else f"The AQI {days_ahead} days from now is"
     change = forecast - today
     direction = "about the same as" if abs(change) < 5 else ("higher than" if change > 0 else "lower than")
-    head = f"Tomorrow's AQI is forecast at {forecast:.0f}, {direction} today's {today:.0f}."
+    noun = "AQI is forecast at" if days_ahead == 1 else "forecast at"
+    head = f"{when} {noun} {forecast:.0f}, {direction} today's {today:.0f}."
     if target != "delta":
-        head = f"Tomorrow's AQI is forecast at {forecast:.0f} (today: {today:.0f})."
+        head = f"{when} {noun} {forecast:.0f} (today: {today:.0f})."
     pushing = [c for c in contributions if abs(c["effect"]) >= 3]
     if not pushing:
         return head + " No single input moves the forecast much."

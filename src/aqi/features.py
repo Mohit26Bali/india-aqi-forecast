@@ -1,7 +1,7 @@
 """
-Features for forecasting TOMORROW's AQI from what is known at the end of TODAY.
+Features for forecasting the AQI 1 to 7 days ahead from what is known at the end of TODAY.
 
-Row t holds only information available at the end of day t; its label is the AQI on day t+1. Every shift and rolling
+Row t holds only information available at the end of day t; its labels are the AQI on days t+1 ... t+7 (columns aqi_h1 ... aqi_h7). Every shift and rolling
 window is computed on a complete daily calendar per city, so a gap in the records is a missing value, never a silent
 jump to an older day.
 """
@@ -14,6 +14,7 @@ import pandas as pd
 from src.aqi import data as D
 
 LAG_DAYS = (1, 2, 3, 7)
+HORIZONS = tuple(range(1, 8))           # forecast 1 to 7 days ahead
 POLLUTANT_FEATURES = D.POLLUTANT_COLUMNS
 
 AQI_FEATURES = (["aqi_today"] + [f"aqi_lag{k}" for k in LAG_DAYS]
@@ -59,7 +60,7 @@ def aqi_history_features(aqi_today, lags: dict[int, float], window: list[float])
 def build(panel: pd.DataFrame) -> pd.DataFrame:
     """
     panel: output of data.daily_calendar (City, Date, AQI, pollutants).
-    Returns one row per (city, day t) with the features above, 'target_date', and the label 'aqi_next'.
+    Returns one row per (city, day t) with the features above and the labels aqi_h1 ... aqi_h7.
     """
     frames = []
     for city, g in panel.groupby("City", sort=True):
@@ -77,21 +78,24 @@ def build(panel: pd.DataFrame) -> pd.DataFrame:
         out["pm25_lag1"] = g["PM2.5"].shift(1)
         out["pm25_mean7"] = g["PM2.5"].rolling(7, min_periods=3).mean()
         out = pd.concat([out, calendar_features(out["Date"])], axis=1)
-        out["target_date"] = out["Date"] + pd.Timedelta(days=1)
-        out["aqi_next"] = aqi.shift(-1)
+        for h in HORIZONS:
+            out[f"aqi_h{h}"] = aqi.shift(-h)
         frames.append(out)
     frame = pd.concat(frames, ignore_index=True)
     return frame.replace([np.inf, -np.inf], np.nan)
 
 
-def usable(frame: pd.DataFrame) -> pd.DataFrame:
-    """Rows where today's AQI and tomorrow's AQI are both known."""
-    return frame.dropna(subset=["aqi_today", "aqi_next"]).reset_index(drop=True)
+def usable(frame: pd.DataFrame, horizon: int = 1) -> pd.DataFrame:
+    """Rows where today's AQI and the AQI `horizon` days ahead are both known; adds 'aqi_next' (the label) and 'target_date'."""
+    rows = frame.dropna(subset=["aqi_today", f"aqi_h{horizon}"]).copy()
+    rows["aqi_next"] = rows[f"aqi_h{horizon}"]
+    rows["target_date"] = rows["Date"] + pd.Timedelta(days=horizon)
+    return rows.reset_index(drop=True)
 
 
-def split(frame: pd.DataFrame):
+def split(frame: pd.DataFrame, horizon: int = 1):
     """train: target before 2019. validation: the last training year (settings are chosen here). test: 2019 onward."""
-    rows = usable(frame)
+    rows = usable(frame, horizon)
     train = rows[rows["target_date"] < D.TRAIN_END]
     test = rows[rows["Date"] >= D.TRAIN_END]
     fit_part = train[train["target_date"] < D.VALIDATION_START]

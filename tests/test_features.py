@@ -29,12 +29,16 @@ class TestNoLookahead:
         raw = synthetic_panel()
         frame = build(raw)
         city = frame[frame["City"] == "A"].reset_index(drop=True)
-        assert city.loc[50, "aqi_next"] == pytest.approx(city.loc[51, "aqi_today"])
-        assert city.loc[50, "target_date"] == city.loc[51, "Date"]
+        for h in F.HORIZONS:
+            assert city.loc[50, f"aqi_h{h}"] == pytest.approx(city.loc[50 + h, "aqi_today"])
+        used = F.usable(frame, 3)
+        row = used[(used["City"] == "A") & (used["Date"] == city.loc[50, "Date"])].iloc[0]
+        assert row["aqi_next"] == pytest.approx(city.loc[53, "aqi_today"])
+        assert row["target_date"] == city.loc[53, "Date"]
         # the label MUST move when tomorrow changes, otherwise the tampering test above would prove nothing
         tampered = raw.copy()
         tampered.loc[(tampered["City"] == "A") & (tampered["Date"] > city.loc[50, "Date"]), "AQI"] += 100
-        assert build(tampered).query("City == 'A'").reset_index(drop=True).loc[50, "aqi_next"] != city.loc[50, "aqi_next"]
+        assert build(tampered).query("City == 'A'").reset_index(drop=True).loc[50, "aqi_h1"] != city.loc[50, "aqi_h1"]
 
     def test_features_use_only_the_stated_window(self):
         frame = build(synthetic_panel()).query("City == 'A'").reset_index(drop=True)
@@ -59,6 +63,8 @@ class TestCalendarDays:
         raw.loc[10, "AQI"] = np.nan
         used = F.usable(build(raw))
         assert not used["aqi_today"].isna().any() and not used["aqi_next"].isna().any()
+        used_week = F.usable(build(raw), 7)
+        assert raw["Date"].iloc[3] not in set(used_week["Date"])          # its 7-days-ahead label (day 10) is missing
         assert raw["Date"].iloc[9] not in set(used["Date"])           # its label (day 10) is missing
         assert raw["Date"].iloc[10] not in set(used["Date"])          # its own AQI is missing
 
@@ -71,6 +77,14 @@ class TestSplit:
         assert val_part["Date"].min() >= D.VALIDATION_START + pd.Timedelta(days=D.GAP_DAYS)
         assert val_part["target_date"].max() < D.TRAIN_END
         assert set(zip(train["City"], train["Date"])).isdisjoint(set(zip(test["City"], test["Date"])))
+
+    @pytest.mark.parametrize("h", F.HORIZONS)
+    def test_no_horizon_lets_a_label_cross_the_train_test_border(self, frame, h):
+        train, test, fit_part, val_part = F.split(frame, h)
+        assert (train["Date"] + pd.Timedelta(days=h)).max() < D.TRAIN_END
+        assert (train["target_date"] == train["Date"] + pd.Timedelta(days=h)).all()
+        assert test["Date"].min() >= D.TRAIN_END and len(test) > 5000
+        assert (val_part["target_date"] < D.TRAIN_END).all()
 
     def test_every_modelled_city_is_in_both_train_and_test(self, frame):
         train, test, *_ = F.split(frame)

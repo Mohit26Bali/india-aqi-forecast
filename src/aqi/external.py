@@ -42,18 +42,13 @@ def load(directory: Path = EXTERNAL_DIR) -> pd.DataFrame:
 
 def aqi_only_frame(panel: pd.DataFrame) -> pd.DataFrame:
     """The same features as the main model, with no pollutant columns."""
-    full = F.build(panel.assign(**{c: np.nan for c in D.POLLUTANT_COLUMNS}))
-    return F.usable(full)
+    return F.build(panel.assign(**{c: np.nan for c in D.POLLUTANT_COLUMNS}))
 
 
-def run(train_frame: pd.DataFrame, params: dict, external: pd.DataFrame | None = None) -> dict:
-    """train_frame: the main feature frame (2015-2020). params: the AQI-only settings chosen on validation."""
-    external = load() if external is None else external
-    train = F.usable(train_frame)
-    train = train[train["target_date"] < D.TRAIN_END + pd.Timedelta(days=700)]   # all 2015-2020 rows are history for 2022+
+def _score_horizon(train_frame, ext_frame, params, h) -> dict:
+    train = F.usable(train_frame, h)       # all 2015-2020 rows are history for 2022+
     model = M.fit(train, F.AQI_ONLY_FEATURES, **params)
-
-    ext = aqi_only_frame(D.daily_calendar(external))
+    ext = F.usable(ext_frame, h)
     ext = ext[ext["Date"] >= pd.Timestamp("2022-01-08")].copy()      # the first week has no lags
     y = ext["aqi_next"].to_numpy()
     ext["pred_model"] = M.predict(model, ext, F.AQI_ONLY_FEATURES, params["target"])
@@ -61,6 +56,17 @@ def run(train_frame: pd.DataFrame, params: dict, external: pd.DataFrame | None =
     blocks = ((ext["Date"] - ext["Date"].min()).dt.days // 7).to_numpy()
     scores = {"model": M.metrics(y, ext["pred_model"].to_numpy()), "persistence": M.metrics(y, ext["pred_persistence"].to_numpy())}
     scores["model"]["skill_vs_persistence"] = 1 - scores["model"]["mae"] / scores["persistence"]["mae"]
+    return {"ext": ext, "train": train, "scores": scores, "days": int(len(ext)),
+            "skill_ci95": M.block_bootstrap_skill(y, ext["pred_model"].to_numpy(), ext["pred_persistence"].to_numpy(), blocks)}
+
+
+def run(train_frame: pd.DataFrame, params_by_horizon: dict, external: pd.DataFrame | None = None) -> dict:
+    """train_frame: the main feature frame (2015-2020). params_by_horizon: the AQI-only settings chosen on validation, per day ahead."""
+    external = load() if external is None else external
+    ext_frame = aqi_only_frame(D.daily_calendar(external))
+    results = {h: _score_horizon(train_frame, ext_frame, params, h) for h, params in params_by_horizon.items()}
+    first = results[min(results)]
+    ext, train = first["ext"], first["train"]
     per_year = {int(yr): {"model_mae": float(np.mean(np.abs(g["aqi_next"] - g["pred_model"]))),
                           "persistence_mae": float(np.mean(np.abs(g["aqi_next"] - g["pred_persistence"]))), "days": int(len(g))}
                 for yr, g in ext.groupby(ext["Date"].dt.year)}
@@ -70,9 +76,8 @@ def run(train_frame: pd.DataFrame, params: dict, external: pd.DataFrame | None =
               for c in CITY_FILES if c in train_mean.index]
     return {
         "what": "AQI-history-only model trained on 2015-2020, scored on official CPCB daily AQI for 5 cities, 2022-2024",
-        "cities": sorted(ext["City"].unique().tolist()), "days": int(len(ext)),
-        "scores": scores,
-        "skill_ci95": M.block_bootstrap_skill(y, ext["pred_model"].to_numpy(), ext["pred_persistence"].to_numpy(), blocks),
-        "per_year": per_year,
-        "level_shift": levels,
+        "cities": sorted(ext["City"].unique().tolist()), "days": first["days"],
+        "scores": first["scores"], "skill_ci95": first["skill_ci95"],
+        "per_year": per_year, "level_shift": levels,
+        "by_horizon": {str(h): {"days": r["days"], "scores": r["scores"], "skill_ci95": r["skill_ci95"]} for h, r in results.items()},
     }

@@ -52,20 +52,59 @@ function setCategory(el, name) {
   el.className = "pill " + categoryClass(name);
 }
 
-function show(data) {
-  $("todayAqi").textContent = Math.round(data.today.aqi);
-  setCategory($("todayCat"), data.today.category);
-  $("fAqi").textContent = Math.round(data.forecast.aqi);
-  setCategory($("fCat"), data.forecast.category);
-  $("range").textContent = `${Math.round(data.forecast.range_80[0])} to ${Math.round(data.forecast.range_80[1])}`;
-  $("advice").textContent = data.forecast.advice;
-  $("explanation").textContent = data.explanation;
-  $("notes").textContent = data.notes.join(" ");
-  $("caveat").textContent = data.caveat;
+const SVG = "http://www.w3.org/2000/svg";
+const state = { data: null, selected: 0 };
+
+function svg(tag, attrs, text) {
+  const el = document.createElementNS(SVG, tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function weekday(iso) {
+  return new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+}
+
+function drawChart(today, outlook) {
+  const chart = $("chart");
+  chart.replaceChildren();
+  const W = 560, H = 190, L = 40, R = 12, T = 12, B = 30;
+  const top = Math.min(500, Math.max(120, today, ...outlook.map((o) => o.range_80[1])) * 1.08);
+  const x = (i) => L + (i / outlook.length) * (W - L - R);
+  const y = (v) => T + (1 - v / top) * (H - T - B);
+  [0, 0.5, 1].forEach((f) => {
+    const v = Math.round(top * f);
+    chart.appendChild(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "gridline" }));
+    chart.appendChild(svg("text", { x: L - 6, y: y(v) + 4, class: "axis", "text-anchor": "end" }, v));
+  });
+  const points = [[0, today, today, today], ...outlook.map((o, i) => [i + 1, o.aqi, o.range_80[0], o.range_80[1]])];
+  const upper = points.map((p) => `${x(p[0])},${y(p[3])}`);
+  const lower = points.slice().reverse().map((p) => `${x(p[0])},${y(p[2])}`);
+  chart.appendChild(svg("polygon", { points: [...upper, ...lower].join(" "), class: "band" }));
+  chart.appendChild(svg("polyline", { points: points.map((p) => `${x(p[0])},${y(p[1])}`).join(" "), class: "line" }));
+  points.forEach((p, i) => {
+    const on = i === state.selected + 1;
+    chart.appendChild(svg("circle", { cx: x(p[0]), cy: y(p[1]), r: on ? 6 : 4, class: "dot" + (on ? " on" : "") }));
+    chart.appendChild(svg("text", { x: x(p[0]), y: H - 10, class: "axis", "text-anchor": "middle" }, i === 0 ? "today" : "+" + i));
+  });
+}
+
+function showDay(i) {
+  state.selected = i;
+  const day = state.data.outlook[i];
+  document.querySelectorAll("#days button").forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.classList.toggle("on", k === i); });
+  $("dayTitle").textContent = (day.days_ahead === 1 ? "Tomorrow" : `In ${day.days_ahead} days`) + ", " + weekday(day.date);
+  $("fAqi").textContent = Math.round(day.aqi);
+  setCategory($("fCat"), day.category);
+  $("range").textContent = `${Math.round(day.range_80[0])} to ${Math.round(day.range_80[1])}`;
+  $("held").textContent = `(held on ${Math.round(day.range_held_on_test * 100)}% of test days)`;
+  $("advice").textContent = day.advice;
+  $("explanation").textContent = day.explanation;
   const bars = $("bars");
   bars.replaceChildren();
-  const largest = Math.max(1, ...data.contributions.map((c) => Math.abs(c.effect)));
-  data.contributions.forEach((c) => {
+  const largest = Math.max(1, ...day.contributions.map((c) => Math.abs(c.effect)));
+  day.contributions.forEach((c) => {
     const li = document.createElement("li");
     const name = document.createElement("span"); name.textContent = c.label;
     const track = document.createElement("span"); track.className = "track";
@@ -79,7 +118,29 @@ function show(data) {
     li.append(name, track, value);
     bars.appendChild(li);
   });
+  drawChart(state.data.today.aqi, state.data.outlook);
+}
+
+function show(data) {
+  state.data = data;
+  $("todayAqi").textContent = Math.round(data.today.aqi);
+  setCategory($("todayCat"), data.today.category);
+  $("notes").textContent = data.notes.join(" ");
+  $("caveat").textContent = data.caveat;
+  const days = $("days");
+  days.replaceChildren();
+  data.outlook.forEach((day, i) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.setAttribute("role", "tab");
+    const label = document.createElement("span"); label.className = "d"; label.textContent = day.days_ahead === 1 ? "Tomorrow" : "+" + day.days_ahead + " days";
+    const value = document.createElement("span"); value.className = "v " + categoryClass(day.category); value.textContent = Math.round(day.aqi);
+    const date = document.createElement("span"); date.className = "dt"; date.textContent = weekday(day.date);
+    button.append(label, value, date);
+    button.addEventListener("click", () => showDay(i));
+    days.appendChild(button);
+  });
   $("result").hidden = false;
+  showDay(0);
 }
 
 function fillExample() {

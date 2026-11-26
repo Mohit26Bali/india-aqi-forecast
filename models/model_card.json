@@ -1,5 +1,5 @@
 {
-  "task": "Forecast tomorrow's AQI (daily, per city) from information known at the end of today",
+  "task": "Forecast the AQI 1 to 7 days ahead (daily, per city) from information known at the end of today",
   "features": [
     "aqi_today",
     "aqi_lag1",
@@ -28,16 +28,126 @@
     "doy_sin",
     "doy_cos"
   ],
-  "params": {
-    "target": "delta",
-    "max_depth": 3,
-    "n_estimators": 200
-  },
-  "prediction_interval": {
-    "low": 0.7620541561509298,
-    "high": 1.1891762532629462,
-    "level": 0.8,
-    "estimated_on": "validation year (2018), not the test years"
+  "horizons": {
+    "1": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.7620541561509298,
+        "high": 1.1891762532629462,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7964732650739477
+      },
+      "test_mae": 18.52410488888257,
+      "persistence_mae": 21.500227531285553,
+      "error_vs_persistence": -0.13842284404071303
+    },
+    "2": {
+      "params": {
+        "target": "level",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6636588214884359,
+        "high": 1.2644661689147443,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7920531317989237
+      },
+      "test_mae": 28.000412619374647,
+      "persistence_mae": 30.655673880682468,
+      "error_vs_persistence": -0.08661565463028431
+    },
+    "3": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6473442218848046,
+        "high": 1.3233967502836428,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7931153580474326
+      },
+      "test_mae": 31.457930300044225,
+      "persistence_mae": 35.23727837900069,
+      "error_vs_persistence": -0.10725425608377104
+    },
+    "4": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6367943019269633,
+        "high": 1.3499327072179679,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7935700242858795
+      },
+      "test_mae": 33.002634733465555,
+      "persistence_mae": 37.76130449867006,
+      "error_vs_persistence": -0.12601973974103842
+    },
+    "5": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6199116314624115,
+        "high": 1.3461558615887534,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7957550452331246
+      },
+      "test_mae": 33.63379111148614,
+      "persistence_mae": 38.620621665506846,
+      "error_vs_persistence": -0.12912351844596492
+    },
+    "6": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6077348462686933,
+        "high": 1.3319684372723668,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.7981395348837209
+      },
+      "test_mae": 33.97872471447471,
+      "persistence_mae": 39.05348837209302,
+      "error_vs_persistence": -0.1299439273968841
+    },
+    "7": {
+      "params": {
+        "target": "delta",
+        "max_depth": 3,
+        "n_estimators": 200
+      },
+      "prediction_interval": {
+        "low": 0.6037595048024724,
+        "high": 1.340555762102906,
+        "level": 0.8,
+        "estimated_on": "validation year (2018), not the test years",
+        "coverage_on_test": 0.8022862475212877
+      },
+      "test_mae": 34.14584744511357,
+      "persistence_mae": 39.084917765076405,
+      "error_vs_persistence": -0.12636767843927899
+    }
   },
   "cities": [
     "Amaravati",
@@ -85,16 +195,16 @@
       "skill_vs_persistence": -0.32682018692643755
     },
     "persistence": {
-      "label": "Persistence: tomorrow = today",
+      "label": "Persistence: same as today",
       "mae": 21.500227531285553,
       "r2": 0.8298482501615223,
       "skill_vs_persistence": 0.0
     }
   },
-  "intended_use": "Illustrative next-day AQI forecast for the listed cities. Not for health or regulatory decisions.",
+  "intended_use": "Illustrative 1 to 7 day AQI forecast for the listed cities. Not for health or regulatory decisions.",
   "limits": [
     "trained on 2015-2020; AQI levels have fallen since (see external check)",
-    "no weather inputs",
+    "no weather inputs; forecasts further ahead are less certain (see the accuracy-by-horizon table)",
     "only the cities listed were modelled"
   ]
 }

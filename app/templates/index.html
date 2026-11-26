@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Tomorrow's air quality</h1>
-<p class="lead">Enter today's AQI and the previous week's. Pollutant readings are optional but make the forecast noticeably better
+<h1>Air quality: the next 7 days</h1>
+<p class="lead">Enter today's AQI and the previous week's to get a forecast for each of the next 7 days. Pollutant readings are optional but make the forecast noticeably better
 (PM2.5 matters most).</p>
 
 <div class="layout">
@@ -28,21 +28,25 @@
     </details>
 
     <div class="actions">
-      <button type="submit" id="go">Forecast tomorrow</button>
+      <button type="submit" id="go">Forecast next 7 days</button>
       <button type="button" id="example" class="secondary">Fill an example</button>
     </div>
     <p id="error" class="error" role="alert" hidden></p>
   </form>
 
   <section id="result" class="result" aria-live="polite" hidden>
-    <div class="cats"><div><span class="label">Today</span><span id="todayAqi" class="num"></span><span id="todayCat" class="pill"></span></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div><span class="label">Tomorrow (forecast)</span><span id="fAqi" class="num big"></span><span id="fCat" class="pill"></span></div></div>
-    <p class="range">80% range: <strong id="range"></strong></p>
-    <p id="advice" class="advice"></p>
-    <p id="explanation"></p>
-    <h2>What moves the forecast</h2>
-    <ul id="bars" class="bars"></ul>
+    <div class="todayline"><span class="label">Today</span> <span id="todayAqi" class="num small"></span> <span id="todayCat" class="pill"></span></div>
+    <h2>Next 7 days</h2>
+    <div id="days" class="days" role="tablist" aria-label="Forecast day"></div>
+    <svg id="chart" class="chart" viewBox="0 0 560 190" role="img" aria-label="Forecast AQI for the next 7 days with its 80% range"></svg>
+    <div class="detail">
+      <p class="range"><strong id="dayTitle"></strong>: <strong id="fAqi"></strong> <span id="fCat" class="pill"></span><br>
+        80% range <strong id="range"></strong> <span class="hint" id="held"></span></p>
+      <p id="advice" class="advice"></p>
+      <p id="explanation"></p>
+      <h2>What moves this forecast</h2>
+      <ul id="bars" class="bars"></ul>
+    </div>
     <p id="notes" class="notes"></p>
     <p class="hint" id="caveat"></p>
   </section>

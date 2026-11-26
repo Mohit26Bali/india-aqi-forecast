@@ -37,24 +37,29 @@ def write_artifacts(result: P.Result, metrics: dict, root: Path = ROOT) -> None:
     (root / "reports").mkdir(exist_ok=True)
     (root / "models").mkdir(exist_ok=True)
     (root / "reports" / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    result.model.save_model(str(root / "models" / "aqi_forecaster.json"))      # XGBoost's own format, not a pickle
-    last = (result.test.sort_values("Date").groupby("City").tail(1)[["City", "Date", "aqi_today"]])
+    for h, model in result.models.items():                                      # XGBoost's own format, not a pickle
+        model.save_model(str(root / "models" / f"aqi_forecaster_h{h}.json"))
+    horizons = {}
+    for h, m in metrics["by_horizon"].items():
+        horizons[h] = {"params": m["params"], "prediction_interval": m["prediction_interval"],
+                       "test_mae": m["test"]["xgboost"]["mae"], "persistence_mae": m["test"]["persistence"]["mae"],
+                       "error_vs_persistence": -m["test"]["xgboost"]["skill_vs_persistence"]}
     card = {
         "task": metrics["task"],
         "features": F.FEATURES,
-        "params": result.params,
-        "prediction_interval": result.interval,
+        "horizons": horizons,
         "cities": metrics["split"]["cities"],
         "trained_on": f"target dates before {D.TRAIN_END:%Y-%m-%d}",
         "test": {k: {m: v[m] for m in ("label", "mae", "r2", "skill_vs_persistence")} for k, v in metrics["test"].items()},
-        "intended_use": "Illustrative next-day AQI forecast for the listed cities. Not for health or regulatory decisions.",
+        "intended_use": "Illustrative 1 to 7 day AQI forecast for the listed cities. Not for health or regulatory decisions.",
         "limits": ["trained on 2015-2020; AQI levels have fallen since (see external check)",
-                   "no weather inputs", "only the cities listed were modelled"],
+                   "no weather inputs; forecasts further ahead are less certain (see the accuracy-by-horizon table)",
+                   "only the cities listed were modelled"],
     }
     (root / "models" / "model_card.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
     cols = ["City", "Date", "target_date", "aqi_today", "aqi_next", "pred_xgboost", "pred_persistence"]
-    out = root / "reports" / "test_predictions.csv"
-    result.test[cols].round(2).to_csv(out, index=False)
+    frames = [t[cols].assign(horizon=h) for h, t in result.tests.items()]
+    pd.concat(frames, ignore_index=True).round(2).to_csv(root / "reports" / "test_predictions.csv", index=False)
 
 
 # ------------------------------------------------------------------------------------------------ README block
@@ -81,7 +86,7 @@ def readme_block(m: dict) -> str:
         f"**Test:** {split['test_from']} to {split['test_to']}, {split['test_rows']:,} city-days across {len(split['cities'])} cities. "
         f"The settings (target type, tree depth, number of trees, prediction range) were chosen on 2018 only; the test years were scored once.",
         "",
-        "| Forecast of tomorrow's AQI | MAE (AQI points) | R² | Error vs 'tomorrow = today' (95% range) | Category right or one off | Very Poor+ days caught / alerts correct |",
+        "| Forecast of tomorrow's AQI (1 day ahead) | MAE (AQI points) | R² | Error vs 'tomorrow = today' (95% range) | Category right or one off | Very Poor+ days caught / alerts correct |",
         "|---|---|---|---|---|---|",
     ]
     for k in order:
@@ -103,6 +108,16 @@ def readme_block(m: dict) -> str:
         f"The 80% prediction range (forecast × {pi['low']:.2f} to × {pi['high']:.2f}, estimated on 2018) contained the true value on "
         f"{_pct(pi['coverage_on_test'])} of test days.",
         "",
+        f"**How far ahead.** One model per horizon, each tuned on 2018 only and scored on the test years. 'Same as today' is the baseline; "
+        f"a negative change means the model's average error is lower.",
+        "",
+        "| Days ahead | XGBoost MAE | 'Same as today' MAE | Error vs 'same as today' (95% range) | AQI history only | 80% range held | Test days |",
+        "|---|---|---|---|---|---|---|",
+        *[f"| {h} | {_f(v['test']['xgboost']['mae'])} | {_f(v['test']['persistence']['mae'])} | "
+          f"{-100 * v['test']['xgboost']['skill_vs_persistence']:+.1f}% ({_range([-v['skill_ci95']['xgboost']['skill'][1], -v['skill_ci95']['xgboost']['skill'][0]])}) | "
+          f"{-100 * v['test']['xgboost_aqi_only']['skill_vs_persistence']:+.1f}% | {_pct(v['prediction_interval']['coverage_on_test'])} | {v['test_rows']:,} |"
+          for h, v in m["by_horizon"].items()],
+        "",
         "| Where | XGBoost MAE | 'Tomorrow = today' MAE | Days |",
         "|---|---|---|---|",
     ]
@@ -118,6 +133,10 @@ def readme_block(m: dict) -> str:
         f"{_range([-sk['skill'][1], -sk['skill'][0]])}). Average AQI in these cities fell by "
         + ", ".join(f"{r['city']} {100 * (r['mean_aqi_2022_2024'] / r['train_mean_aqi_2015_2020'] - 1):+.0f}%" for r in ext["level_shift"])
         + " between the two periods.",
+        "",
+        "Looking further ahead, the same model's gain over 'same as today' on that 2022-2024 data was "
+        + ", ".join(f"{-100 * v['scores']['model']['skill_vs_persistence']:+.1f}% at {h} day{'s' if h != '1' else ''}"
+                    for h, v in ext["by_horizon"].items() if h in ("1", "3", "5", "7")) + ".",
         "",
         f"**What the first version measured.** Rebuilding *today's* AQI from *today's* readings is a calculation, not a forecast: on the same "
         f"test days the official formula applied to the readings gives R² {_f(rec['cpcb_formula_applied_to_the_same_days_pollutants']['r2'], 3)} "

@@ -8,7 +8,7 @@ from app import service
 
 @pytest.fixture(scope="module")
 def run_a(frame):
-    return P.run(frame, bootstrap_resamples=20, with_nowcast=False)
+    return P.run(frame, bootstrap_resamples=20, with_nowcast=False, horizons=(1,))
 
 
 class TestTestSetIsTouchedOnce:
@@ -16,17 +16,17 @@ class TestTestSetIsTouchedOnce:
         """The regression test for the old leaks: city means and medians were computed on all years."""
         tampered = frame.copy()
         test_rows = tampered["Date"] >= D.TRAIN_END
-        numeric = [c for c in F.FEATURES + ["aqi_next"] if c not in F.CALENDAR]
+        numeric = [c for c in F.FEATURES + [f"aqi_h{h}" for h in F.HORIZONS] if c not in F.CALENDAR]
         rng = np.random.default_rng(1)
         tampered.loc[test_rows, numeric] = rng.uniform(5, 400, size=(int(test_rows.sum()), len(numeric)))
-        other = P.run(tampered, bootstrap_resamples=20, with_nowcast=False)
+        other = P.run(tampered, bootstrap_resamples=20, with_nowcast=False, horizons=(1,))
 
         assert run_a.metrics["selection"] == other.metrics["selection"]        # settings and the whole validation grid
         assert run_a.interval == other.interval                                # prediction range
         assert run_a.metrics["test"]["xgboost"]["mae"] != other.metrics["test"]["xgboost"]["mae"]   # ...while the test score does move
 
     def test_running_twice_gives_identical_results(self, frame, run_a):
-        assert P.run(frame, bootstrap_resamples=20, with_nowcast=False).metrics == run_a.metrics
+        assert P.run(frame, bootstrap_resamples=20, with_nowcast=False, horizons=(1,)).metrics == run_a.metrics
 
     def test_results_are_consistent(self, run_a):
         m = run_a.metrics["test"]
@@ -40,6 +40,28 @@ class TestTestSetIsTouchedOnce:
         """If this fails the headline claim of the README is gone."""
         ci = run_a.metrics["skill_ci95"]["xgboost"]["skill"]
         assert ci[0] > 0.05
+
+
+class TestHorizons:
+    @pytest.fixture(scope="class")
+    def week(self, frame):
+        return P.run(frame, bootstrap_resamples=20, with_nowcast=False, horizons=(1, 4, 7))
+
+    def test_each_horizon_is_scored_on_its_own_labels_and_tuned_on_validation_only(self, week):
+        assert set(week.metrics["by_horizon"]) == {"1", "4", "7"}
+        for h, block in week.metrics["by_horizon"].items():
+            assert block["params"]["max_depth"] in (3, 5, 7)
+            assert block["prediction_interval"]["coverage_on_test"] == pytest.approx(0.8, abs=0.06)
+            assert (week.tests[int(h)]["target_date"] - week.tests[int(h)]["Date"]).dt.days.eq(int(h)).all()
+
+    def test_a_longer_horizon_is_harder_and_still_beats_same_as_today(self, week):
+        by = week.metrics["by_horizon"]
+        assert by["1"]["test"]["xgboost"]["mae"] < by["4"]["test"]["xgboost"]["mae"] < by["7"]["test"]["xgboost"]["mae"] + 1
+        for h in by:
+            assert by[h]["skill_ci95"]["xgboost"]["skill"][0] > 0.03, h
+
+    def test_the_one_day_headline_equals_the_one_day_horizon(self, week):
+        assert week.metrics["test"] == week.metrics["by_horizon"]["1"]["test"]
 
 
 class TestAppFeaturesMatchTrainingFeatures:

@@ -25,14 +25,19 @@ def test_model_card_matches_metrics():
     card = json.loads((ROOT / "models" / "model_card.json").read_text(encoding="utf-8"))
     assert card["cities"] == METRICS["split"]["cities"]
     assert card["test"]["xgboost"]["mae"] == METRICS["test"]["xgboost"]["mae"]
-    assert card["params"] == METRICS["selection"]["params"]
+    assert set(card["horizons"]) == set(METRICS["by_horizon"]) == {str(h) for h in range(1, 8)}
+    for h, info in card["horizons"].items():
+        assert info["params"] == METRICS["by_horizon"][h]["params"]
+        assert (ROOT / "models" / f"aqi_forecaster_h{h}.json").exists()
 
 
 def test_saved_predictions_match_the_metrics():
     frame = pd.read_csv(ROOT / "reports" / "test_predictions.csv")
-    assert len(frame) == METRICS["split"]["test_rows"]
-    mae = (frame["aqi_next"] - frame["pred_xgboost"]).abs().mean()
-    assert abs(mae - METRICS["test"]["xgboost"]["mae"]) < 0.02          # the CSV is rounded to 2 decimals
+    for h, block in METRICS["by_horizon"].items():
+        part = frame[frame["horizon"] == int(h)]
+        assert len(part) == block["test_rows"]
+        mae = (part["aqi_next"] - part["pred_xgboost"]).abs().mean()
+        assert abs(mae - block["test"]["xgboost"]["mae"]) < 0.02       # the CSV is rounded to 2 decimals
 
 
 def test_no_stale_headline_numbers_in_the_app_or_readme_prose():

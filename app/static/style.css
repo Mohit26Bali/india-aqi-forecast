@@ -52,3 +52,16 @@ button[disabled] { opacity: .6; cursor: wait; }
 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px 16px; border-top: 1px solid var(--line); }
 code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+
+.todayline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.num.small { font-size: 1.5rem; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.days button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+.days button.on { border-color: var(--accent); outline: 2px solid var(--accent); }
+.days .d { font-size: 0.7rem; color: var(--muted); } .days .v { font-size: 1.3rem; font-weight: 700; } .days .dt { font-size: 0.66rem; color: var(--muted); }
+@media (max-width: 520px) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.chart { width: 100%; height: auto; margin-bottom: 8px; }
+.chart .gridline { stroke: var(--line); stroke-width: 1; } .chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .band { fill: var(--accent); opacity: .18; } .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .dot { fill: var(--panel); stroke: var(--accent); stroke-width: 2; } .chart .dot.on { fill: var(--accent); }
+.detail { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }

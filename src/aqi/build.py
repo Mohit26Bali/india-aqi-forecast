@@ -11,7 +11,7 @@ def main() -> None:
     warnings.filterwarnings("ignore")
     frame, prep_report = P.prepare(D.load_raw())
     result = P.run(frame)
-    ext = external.run(frame, result.metrics["selection"]["params_aqi_only_model"])
+    ext = external.run(frame, {int(h): v["params_aqi_only_model"] for h, v in result.metrics["by_horizon"].items()})
     metrics = report.assemble(result, prep_report, ext)
     report.write_artifacts(result, metrics)
     readme = report.ROOT / "README.md"
